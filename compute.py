@@ -91,7 +91,7 @@ for n,g in roster:
     if cnt==0:
         perfect.append({"name":n,"grade":g,"note":("신규편입("+wlabel(jw)+")" if jw else "")})
 # 준개근 1회
-near=[{"name":n,"grade":grade_of[n],"cnt":abs_count[n]} for n,_ in roster if abs_count.get(n,0)==1]
+near=[{"name":n,"grade":grade_of[n],"cnt":abs_count[n]} for n,_ in roster if 1<=abs_count.get(n,0)<=3]
 
 # ===== 4) 헌금 항목별 (완결 28주 누적) =====
 cats=["십일조","감사헌금","주일헌금","특별헌금","선교헌금","지목헌금"]

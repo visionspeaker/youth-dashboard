@@ -360,15 +360,18 @@ function asof(){
  const monthlyOff=morder.map(mo=>({month:mo+'월',total:mmap[mo].off}));
  const weekly=ws.map(w=>({label:w,chul:wd[w].chul,jae:wd[w].jae,rate:+(wd[w].chul/wd[w].jae*100).toFixed(1)}));
  const perfect=[],near=[];
+ /* 준개근: 11/29 주부터 결석 1~3회, 그 이전 주는 1회 */
+ const nearMax=(D.order.indexOf('11/29')>=0&&cur>=D.order.indexOf('11/29'))?3:1;
  D.roster.forEach(r=>{ if(cur<r.joinIdx) return; let c=0;
   for(let i=r.joinIdx;i<=cur;i++){if(wd[D.order[i]].absent.some(a=>a.name===r.name))c++;}
-  if(c===0) perfect.push(r); else if(c===1) near.push(Object.assign({cnt:1},r)); });
+  if(c===0) perfect.push(r); else if(c<=nearMax) near.push(Object.assign({},r,{cnt:c})); });
+ near.sort((x,y)=>x.cnt-y.cnt);
  const g2={}; D.grade_order.forEach(g=>g2[g]=[0,0]);
  ws.forEach(w=>wd[w].grade.forEach(g=>{g2[g.grade][0]+=g.present;g2[g.grade][1]+=g.size;}));
  const gradeAvg=D.grade_order.map(g=>({grade:g,size:g2[g][1],rate:g2[g][1]?+(g2[g][0]/g2[g][1]*100).toFixed(1):0}));
  const nf=D.newfriends.filter(n=>n.wk<=cur);
  const freq={}; ws.forEach(w=>wd[w].absent.forEach(a=>{freq[a.name]=(freq[a.name]||0)+1;}));
- return {ws,csum,offTot,monthly,monthlyOff,weekly,perfect,near,gradeAvg,nf,freq,
+ return {ws,csum,offTot,monthly,monthlyOff,weekly,perfect,near,nearMax,gradeAvg,nf,freq,
    rate:+(chulS/jaeS*100).toFixed(1),avgChul:+(chulS/ws.length).toFixed(1)};
 }
 
@@ -515,7 +518,7 @@ function renderLists(){
  document.getElementById('perfWrap').innerHTML=nonNew.map(p=>
    `<span class="chip">${p.name}<span class="gr">${p.grade}</span></span>`).join('')
    +(news.length?`<div style="margin-top:6px">${news.map(p=>`<span class="chip" style="border-color:var(--violet)">${p.name}<span class="gr">${p.grade}·신규</span></span>`).join('')}</div>`:'');
- document.getElementById('nearWrap').innerHTML=A.near.length?('<b class="mut">준개근(1회 결석):</b> '+A.near.map(n=>n.name+'('+n.grade+')').join(', ')):'';
+ document.getElementById('nearWrap').innerHTML=A.near.length?('<b class="mut">준개근('+(A.nearMax>1?'1~'+A.nearMax+'회':'1회')+' 결석):</b> '+A.near.map(n=>n.name+'('+n.grade+(A.nearMax>1?'·'+n.cnt+'회':'')+')').join(', ')):'';
  // 새친구
  document.getElementById('nfCnt').textContent='누적 '+A.nf.length+'명';
  document.getElementById('nfBody').innerHTML=A.nf.length?A.nf.map(n=>
