@@ -6,7 +6,7 @@
 하나라도 ERROR 가 나오면 exit 1 → 업로드 금지.
 "체크리스트에 적힌 것만" 보지 않고, 원천에 존재하는 모든 값을 다시 계산해 대조한다.
 """
-import sys, os, json, csv, re, collections
+import sys, os, json, csv, re, collections, hashlib
 import parse_lib as P
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,6 +64,16 @@ def main(week, baseline=None):
     W = json.load(open(_p("weeks.json"), encoding="utf-8"))
     D, tmpl, full = embed(_p("index.html"))
     iso = f"20{week[:2]}-{week[2:4]}-{week[4:6]}"
+
+    # ── 0. 연도 · 보관본 ───────────────────────────────────────────────
+    if D.get("year") != W.get("year", 2026) or not week.startswith(f"{W.get('year', 2026) % 100:02d}"):
+        err("연도", f"대상 {week} · weeks {W.get('year')} · 화면 {D.get('year')} 불일치")
+    for y, sha in W.get("archiveSha", {}).items():
+        f = _p(f"{y}/index.html")
+        got = hashlib.sha256(open(f, "rb").read()).hexdigest() if os.path.exists(f) else "없음"
+        (ok if got == sha else err)("보관본", f"{y}년 " + ("변경 없음" if got == sha else f"해시 불일치 {got[:12]} ≠ {sha[:12]}"))
+    unk = sorted(set(raw.get(week, {})) - P.KNOWN_BAN)
+    if unk: err("원천", f"모르는 반 이름 {unk} — 집계 누락")
 
     if week not in raw:                err("원천", f"{week} 주차가 원천 탭에 없음"); return
     if week not in W["report"]:        err("weeks", f"{week} 주차가 weeks.json 에 없음"); return
@@ -209,6 +219,14 @@ def main(week, baseline=None):
             err("불변성", "템플릿 본문이 직전 배포본과 다름 — 디자인 변경 발생")
         else:
             ok("불변성", "템플릿 본문 바이트 동일")
+    if baseline and os.path.exists(baseline) and B.get("year", 2026) != D.get("year"):
+        # 새해 첫 배포: 지난해 주차는 화면에서 빠지고 보관본(위 해시 검사)이 대신한다
+        if str(B.get("year", 2026)) not in W.get("archiveSha", {}):
+            err("불변성", f"{B.get('year', 2026)}년 보관본 없이 새해로 전환됨")
+        if len(D["weekly"]) != 1:
+            err("불변성", f"새해 첫 배포인데 주차가 {len(D['weekly'])}개")
+        ok("불변성", f"새해 전환 {B.get('year', 2026)}→{D.get('year')} — 과거 주차 비교는 보관본으로 대체")
+    elif baseline and os.path.exists(baseline):
         n = len(B["weekly"])
         if B["weekly"] != D["weekly"][:n]:
             err("불변성", "과거 주차 weekly 가 변경됨")

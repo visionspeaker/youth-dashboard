@@ -225,7 +225,8 @@ html,body{overscroll-behavior-y:contain}
  <header>
   <div class="h-left">
    <h1><span class="dot"></span>중고등부 사역 대시보드</h1>
-   <p>송탄영광교회 중고등부 · 2026년 상반기 사역 현황 <span id="genlab" class="mut"></span></p>
+   <p>송탄영광교회 중고등부 · <span id="yrTtl"></span> 사역 현황 <span id="genlab" class="mut"></span></p>
+   <p id="yrNav" style="display:none"></p>
   </div>
   <div class="wk">
    <button id="prev" aria-label="이전 주">‹</button>
@@ -281,7 +282,7 @@ html,body{overscroll-behavior-y:contain}
    <div class="sec-h"><h2><span class="i" style="background:var(--violet)"></span>새친구</h2>
     <span id="nfCnt" class="tag v"></span></div>
    <div class="list"><table><thead><tr><th>이름</th><th>학년</th><th>등록</th><th>비고</th></tr></thead><tbody id="nfBody"></tbody></table></div>
-   <div style="margin-top:14px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.6">
+   <div id="nfFlow" style="margin-top:14px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.6">
     <b style="color:var(--violet)">새친구 흐름</b><br><span class="mut">중2 유입이 두드러집니다(앨런·반레이첼·이혜민·이해랑). 이해랑은 7/5 재적으로 편입되었습니다.</span>
    </div>
   </div>
@@ -331,7 +332,13 @@ const safeUpdate=ch=>{try{ch.setActiveElements([]);if(ch.tooltip)ch.tooltip.setA
 let cur=D.order.length-1, A=null;
 
 // week selector
-const YEAR=2026;
+const YEAR=D.year||2026;
+document.getElementById('yrTtl').textContent=YEAR+'년';
+// 연도 이동: 현재 대시보드 ↔ 지난해 보관본(<연도>/)
+(function(){const el=document.getElementById('yrNav'),st='color:var(--accent);font-weight:700;text-decoration:none';
+ const h=D.archive?`<span class="tag a">${YEAR}년 보관본</span> <a style="${st}" href="../">현재 대시보드로 ›</a>`
+   :(D.archives||[]).map(y=>`<a style="${st}" href="${y}/">${y}년 자료 보기 ›</a>`).join(' · ');
+ if(h){el.innerHTML=h;el.style.display='';}})();
 // 'M/D' → {y,m,d, nth: 그 달의 몇 번째 주일}
 const wkInfo=lbl=>{const[m,d]=lbl.split('/').map(Number);
   return {y:YEAR,m,d,nth:Math.floor((d-1)/7)+1};};
@@ -361,7 +368,7 @@ function asof(){
  const weekly=ws.map(w=>({label:w,chul:wd[w].chul,jae:wd[w].jae,rate:+(wd[w].chul/wd[w].jae*100).toFixed(1)}));
  const perfect=[],near=[];
  /* 준개근: 11/29 주부터 결석 1~3회, 그 이전 주는 1회 */
- const nearMax=(D.order.indexOf('11/29')>=0&&cur>=D.order.indexOf('11/29'))?3:1;
+ const nearMax=YEAR>2026?3:(D.order.indexOf('11/29')>=0&&cur>=D.order.indexOf('11/29'))?3:1;
  D.roster.forEach(r=>{ if(cur<r.joinIdx) return; let c=0;
   for(let i=r.joinIdx;i<=cur;i++){if(wd[D.order[i]].absent.some(a=>a.name===r.name))c++;}
   if(c===0) perfect.push(r); else if(c<=nearMax) near.push(Object.assign({},r,{cnt:c})); });
@@ -501,7 +508,7 @@ function renderLists(){
  const w=D.order[cur],wd=D.weekly_detail[w];
  document.getElementById('absWk').textContent='· '+fmtDay(w);
  // 구분 기준: 연속 결석 1~4주=결석, 5주 이상=장기결석 (선택주 기준)
- const streakOf=n=>{let c=0;for(let i=cur;i>=0;i--){if(D.weekly_detail[D.order[i]].absent.some(a=>a.name===n))c++;else break;}return c;};
+ const streakOf=n=>{let c=0;for(let i=cur;i>=0;i--){if(D.weekly_detail[D.order[i]].absent.some(a=>a.name===n))c++;else return c;}return c+((D.carry||{})[n]||0);};
  const isLong=n=>streakOf(n)>=5;
  const chr=wd.absent.filter(a=>isLong(a.name)).length;
  document.getElementById('absCnt').textContent='결석 '+wd.absent.length+'명 (장기 '+chr+')';
@@ -555,7 +562,7 @@ function renderOfferList(){
    ? '참여 '+wkGivers.size+'명 · '+(cur+1)+'주차' : '기록 없음';
  const box=document.getElementById('olBody');
  if(!inRange.length){
-   box.innerHTML='<div class="ol-empty">해당 기간의 헌금명단 기록이 없습니다<br><span style="font-size:11.5px">(「헌금명단」 탭은 7월부터 기록 시작)</span></div>';
+   box.innerHTML='<div class="ol-empty">해당 기간의 헌금명단 기록이 없습니다'+(YEAR===2026?'<br><span style="font-size:11.5px">(「헌금명단」 탭은 7월부터 기록 시작)</span>':'')+'</div>';
    return;
  }
  const chips=(names,hotMap)=>names.map(n=>{
@@ -760,7 +767,7 @@ function renderSingeup(){
   '데이터 출처: <a href="https://docs.google.com/spreadsheets/d/1rXRzno9pE_PYXHR6KX5Hm4FGtrPVVoRUJouxkNmhD5k">주간 사역보고서</a>(출결·헌금) · '
   +'<a href="https://docs.google.com/spreadsheets/d/1-moFQc8npkYh3ARL4SIpIB-Yft60d9srv7YBrmWpXXo">온라인 출석부</a>(결석·명부·새친구) · 중고등부만 집계.<br>'
   +'주차 셀렉터 = <b>기준 시점(as-of)</b>: 선택한 주를 마감으로 1월부터 그 주까지 누적 집계합니다. '
-  +'재적·교사는 선택주 시점, 결석자 명단은 선택주 당주. 출석률=학생 기준(새친구 포함) · 완전개근=해당 구간 결석 0회(신규 편입자 별도) · 헌금=이월금 제외 · 학년별·결석은 현 재적 43명 기준. '
+  +'재적·교사는 선택주 시점, 결석자 명단은 선택주 당주. 출석률=학생 기준(새친구 포함) · 완전개근=해당 구간 결석 0회(신규 편입자 별도) · 헌금=이월금 제외 · 학년별·결석은 현 재적 '+D.roster.length+'명 기준. '
   +'정적 스냅샷(주간 자동 갱신).';
 }
 
@@ -799,6 +806,7 @@ function setupMotion(){
  window.addEventListener('resize',sweep);
  setTimeout(sweep,60);
 }
+if(YEAR!==2026) document.getElementById('nfFlow').style.display='none'; // 2026년 전용 문구
 render();
 setupMotion();
 
@@ -820,7 +828,7 @@ setupMotion();
    }catch(e){ if(!count) return; bar.style.display='none'; }
  }
  btn.addEventListener('click',()=>{ btn.classList.add('spin'); setTimeout(()=>btn.classList.remove('spin'),650); load(false); });
- load(true); // 최초 방문 시에만 +1
+ load(!D.archive); // 최초 방문 시에만 +1 (보관본은 세지 않음)
 })();
 </script>
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>

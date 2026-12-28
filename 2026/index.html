@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>중고등부 사역 대시보드 · 송탄영광교회</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"/>
+<link rel="manifest" href="../manifest.webmanifest"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="중고등부 대시보드"/>
+<meta name="theme-color" content="#e23b2c"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+ --bg:#eef2f9; --panel:#ffffff; --panel2:#f4f7fc; --line:#e4e9f2;
+ --tx:#1f2840; --tx2:#6b7896; --tx3:#95a0b8;
+ --accent:#4f68ff; --blue:#0ea5e9; --green:#16b364; --amber:#f59e0b; --red:#f43f5e; --violet:#8b5cf6;
+ --shadow:0 1px 2px rgba(31,40,64,.04),0 6px 20px rgba(31,40,64,.06);
+ --shadow-hi:0 6px 16px rgba(31,40,64,.08),0 16px 40px rgba(79,104,255,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 520px at 15% -10%,#e6ecfb 0,transparent 55%),radial-gradient(900px 500px at 100% 0,#eaf4fb 0,transparent 50%),var(--bg);
+ color:var(--tx);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+ padding:22px 26px 40px;min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1480px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px}
+.h-left h1{font-size:26px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.h-left h1 .dot{width:11px;height:26px;background:linear-gradient(180deg,var(--accent),var(--blue));border-radius:4px;display:inline-block}
+.h-left p{color:var(--tx2);font-size:13.5px;margin-top:6px}
+.wk{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+ padding:8px 12px;border-radius:14px;box-shadow:var(--shadow)}
+.wk button{background:var(--panel2);border:1px solid var(--line);color:var(--accent);width:30px;height:30px;
+ border-radius:9px;font-size:15px;cursor:pointer;transition:.15s;line-height:1}
+.wk button:hover{border-color:var(--accent);background:#eef1ff}
+.wk-mid{position:relative;text-align:center;min-width:152px}
+.wk-date{font-size:19px;font-weight:800;color:var(--tx);letter-spacing:-.4px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.25}
+.wk-caret{color:var(--accent);font-size:11px}
+.wk-sub{font-size:11.5px;color:var(--tx2);margin-top:1px;white-space:nowrap}
+.wk-mid select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.wk-mid:hover .wk-date{color:var(--accent)}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);
+ transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hi)}
+.kpi .t{font-size:12.5px;color:var(--tx2);font-weight:600;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:30px;font-weight:800;margin-top:8px;letter-spacing:-1px;color:var(--tx)}
+.kpi .s{font-size:12px;color:var(--tx3);margin-top:3px}
+.kpi .v small{font-size:15px;font-weight:700;color:var(--tx2)}
+.bar-accent{border-top:3px solid var(--accent)}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:700}
+.tag.g{background:rgba(22,179,100,.12);color:#0f9d55}
+.tag.r{background:rgba(244,63,94,.12);color:var(--red)}
+.tag.a{background:rgba(245,158,11,.14);color:#c67c00}
+.tag.b{background:rgba(14,165,233,.12);color:#0784b5}
+.tag.v{background:rgba(139,92,246,.13);color:var(--violet)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-h h2{font-size:15.5px;font-weight:750;display:flex;align-items:center;gap:8px}
+.sec-h h2 .i{width:6px;height:16px;border-radius:3px;background:var(--accent)}
+.toggle{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.toggle button{background:transparent;border:0;color:var(--tx2);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-weight:600;transition:.15s}
+.toggle button:hover{color:var(--accent)}
+.toggle button.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(79,104,255,.35)}
+.r2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.chart-box{position:relative;height:270px;min-width:0;width:100%}
+.card>*{min-width:0}
+canvas{max-width:100%!important}
+.chart-box.sm{height:250px}
+.list{max-height:300px;overflow:auto}
+.list::-webkit-scrollbar{width:7px}.list::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--tx2);font-weight:600;font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:7px 8px;border-bottom:1px solid #eef1f7}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#f5f8ff}
+.ol-row{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.ol-h{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.ol-h b{font-weight:750;color:var(--tx)}
+.ol-amt{font-weight:700;font-variant-numeric:tabular-nums}
+.ol-note{font-size:12px;color:var(--tx2);margin-top:6px}
+.ol-sub{font-size:12px;font-weight:700;color:var(--tx2);margin:0 0 8px}
+.ol-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:6px}
+.ol-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+@media(max-width:560px){.ol-grid3{grid-template-columns:minmax(0,1fr)}}
+.ol-empty{padding:18px;text-align:center;color:var(--tx2);font-size:13px}
+.pill-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--tx2);
+ font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.15s;line-height:1.35;font-family:inherit}
+.pill:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.pill .n{font-size:10.5px;font-weight:700;background:#e9eef7;color:var(--tx2);padding:1px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(79,104,255,.28)}
+.pill.on:hover{color:#fff}
+.pill.on .n{background:rgba(255,255,255,.22);color:#fff}
+.pill.on.c-t{background:var(--violet);border-color:var(--violet);box-shadow:0 3px 10px rgba(139,92,246,.28)}
+.pill.on.c-h{background:var(--amber);border-color:var(--amber);box-shadow:0 3px 10px rgba(245,158,11,.3)}
+.pill.on.c-m{background:var(--green);border-color:var(--green);box-shadow:0 3px 10px rgba(22,179,100,.28)}
+.pc-hint{font-size:11.5px;color:var(--tx2);margin:-2px 0 10px;line-height:1.55}
+.pc-rk{font-size:10.5px;font-weight:800;color:var(--tx3);font-variant-numeric:tabular-nums;margin-right:3px}
+.pc.top{background:#fff8ec;border-color:#f6d9a6}
+.pc.top .pc-c{color:#c67c00}
+.pc-b em{font-style:normal;color:var(--tx);font-weight:750}
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pc{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--panel2);transition:.15s}
+.pc:hover{border-color:var(--green);background:#effaf3}
+.pc-t{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.pc-n{font-size:13px;font-weight:700;color:var(--tx)}
+.pc-c{font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.pc-b{font-size:11px;color:var(--tx2);margin-top:3px;font-variant-numeric:tabular-nums;font-weight:600}
+.chip.hot{background:#fff8ec;border-color:#f6d9a6}
+.chip.hot .gr{color:#c67c00;background:rgba(245,158,11,.16)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);
+ border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;margin:0 6px 8px 0;transition:.15s;cursor:default}
+.chip:hover{border-color:var(--green);background:#effaf3;transform:translateY(-1px)}
+.chip .gr{font-size:10.5px;color:var(--tx2);background:#e9eef7;padding:1px 6px;border-radius:6px}
+.off-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef1f7;font-size:13.5px}
+.off-row b{font-variant-numeric:tabular-nums}
+.mut{color:var(--tx2)}
+.foot{margin-top:22px;color:var(--tx3);font-size:11.5px;line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+.foot a{color:#0784b5;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.visitbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;
+ background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;box-shadow:var(--shadow)}
+.vb-left{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)}
+.vb-ico{color:var(--tx3);flex:none}
+.vb-left b{font-weight:800;font-variant-numeric:tabular-nums}
+.vb-t{color:var(--green)}
+.vb-n{color:var(--accent)}
+.vb-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);
+ color:var(--tx2);font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:20px;cursor:pointer;transition:.15s}
+.vb-btn:hover{border-color:var(--accent);color:var(--accent);background:#eef1ff}
+.vb-btn.spin svg{animation:vbspin .6s linear}
+@keyframes vbspin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes headIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes barGrow{from{transform:scaleY(.2);opacity:0}to{transform:scaleY(1);opacity:1}}
+.rv{opacity:0}
+.rv.in{animation:fadeUp 1.05s cubic-bezier(.22,.9,.3,1) both}
+.kpi-anim{animation:popIn .85s cubic-bezier(.22,.9,.3,1) both}
+.head-anim{animation:headIn 1s cubic-bezier(.22,.9,.3,1) both}
+@media(prefers-reduced-motion:reduce){.rv,.rv.in,.kpi-anim,.head-anim{animation:none!important;opacity:1!important}}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.r2,.r3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sg-top{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:820px){.sg-top{grid-template-columns:minmax(0,1fr)}}
+.sg-donut{position:relative;height:205px}
+.sg-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.sg-center .n{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
+.sg-center .l{font-size:11.5px;color:var(--tx2);font-weight:700;margin-top:3px}
+.sg-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.sg-s{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.sg-s .t{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--tx2)}
+.sg-s .dot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+.sg-s .v{font-size:23px;font-weight:800;letter-spacing:-.6px;margin-top:5px;font-variant-numeric:tabular-nums}
+.sg-s .v small{font-size:12.5px;font-weight:700;color:var(--tx2);margin-left:3px}
+.sg-s .sub{font-size:10.5px;color:var(--tx3);font-weight:650;margin-top:2px;min-height:13px}
+.sg-bar{height:12px;border-radius:8px;overflow:hidden;display:flex;background:var(--panel2);margin:14px 0 6px}
+.sg-bar i{display:block;height:100%}
+.sg-legend{display:flex;flex-wrap:wrap;gap:11px;font-size:11.5px;color:var(--tx2);font-weight:650}
+.sg-legend span{display:inline-flex;align-items:center;gap:5px}
+.sg-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.sg-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:1000px){.sg-cols{grid-template-columns:minmax(0,1fr)}}
+.sg-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.sg-table th,.sg-table td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.sg-table th{font-size:11.5px;color:var(--tx2);font-weight:700}
+.sg-table td:first-child,.sg-table th:first-child{text-align:left;font-weight:750}
+.sg-table td{font-variant-numeric:tabular-nums;font-weight:650}
+.sg-table td.z{color:var(--tx3);font-weight:500}
+.sg-table tr:last-child td{border-bottom:none;font-weight:800;background:var(--panel2)}
+.sg-warn{border:1px solid #f6c9d2;background:#fff5f7;border-radius:12px;padding:11px 13px;margin-top:6px}
+.sg-warn .h{font-size:12.5px;font-weight:750;color:#c81e42}
+.sg-sub-lg{display:inline-flex;gap:10px;font-size:11px;font-weight:700;color:var(--tx2);align-items:center}
+.sg-edu{border:1px solid #c3ecd4;background:#f4fbf7;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.sg-edu .hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sg-edu .t{font-size:13px;font-weight:750;color:#0f7a45;display:flex;align-items:center;gap:7px}
+.sg-edu .t .ic{width:9px;height:9px;border-radius:3px;background:var(--green);flex:0 0 auto}
+.sg-edu .st{font-size:11.5px;font-weight:700;color:var(--tx2);font-variant-numeric:tabular-nums}
+.sg-edu .pbar{height:8px;border-radius:6px;background:#e2f1e9;margin:10px 0 9px;overflow:hidden}
+.sg-edu .pbar i{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .4s ease}
+.sg-edu .meta{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;font-weight:650;color:var(--tx2);margin-bottom:10px}
+.sg-edu .meta b{color:var(--tx);font-weight:750}
+.sg-edu .grps{display:flex;flex-wrap:wrap;gap:16px}
+.sg-edu .gl{font-size:11px;font-weight:750;margin-bottom:6px}
+.sg-edu .gl.hs{color:#0f9d55}
+.sg-edu .gl.ip{color:var(--accent)}
+.edu-pill{font-size:9.5px;font-weight:750;background:var(--green);color:#fff;padding:2px 7px;border-radius:20px;letter-spacing:-.2px;line-height:1.5}
+.chip.ip{background:#eef1ff;border-color:#c9d2ff;color:#31459e}
+.chip.ip .gr{background:rgba(79,104,255,.14);color:#4f68ff}
+.chip.ip:hover{border-color:var(--accent);background:#e7ebff}
+.chip.se{background:#f5f0ff;border-color:#ddd0fb;color:#6d40cf}
+.chip.se .gr{background:rgba(139,92,246,.15);color:#7c53e8}
+.chip.se:hover{border-color:var(--violet);background:#f0e9ff}
+.chip.ya{background:#eef8fd;border-color:#c5e6f7;color:#0b6f96}
+.chip.ya .gr{background:rgba(14,165,233,.14);color:#0784b5}
+.chip.ya:hover{border-color:var(--blue);background:#e6f5fd}
+.chip.hs{background:#effaf3;border-color:#c3ecd4;color:#0f7a45}
+.chip.hs .gr{background:rgba(22,179,100,.14);color:#0f9d55}
+.chip.hs:hover{border-color:var(--green)}
+.chip.nn{background:var(--panel2);border-color:var(--line);color:var(--tx2)}
+.chip.nn:hover{border-color:var(--tx3);background:#eef1f7}
+.chip.ms{background:#fff5f7;border-color:#f6c9d2;color:#c81e42}
+.chip.ms .gr{background:rgba(244,63,94,.13);color:var(--red)}
+.chip.ms:hover{border-color:var(--red)}
+/* 당겨서 새로고침 */
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;left:50%;top:0;z-index:999;width:40px;height:40px;margin-left:-20px;border-radius:50%;
+ background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(31,40,64,.16);
+ display:flex;align-items:center;justify-content:center;color:var(--accent);
+ transform:translateY(-60px);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .2s ease}
+#ptr.drag{transition:none}
+#ptr svg{width:20px;height:20px;transition:transform .15s ease}
+#ptr.ready svg{transform:rotate(180deg)}
+#ptr.load svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="h-left">
+   <h1><span class="dot"></span>중고등부 사역 대시보드</h1>
+   <p>송탄영광교회 중고등부 · <span id="yrTtl"></span> 사역 현황 <span id="genlab" class="mut"></span></p>
+   <p id="yrNav" style="display:none"></p>
+  </div>
+  <div class="wk">
+   <button id="prev" aria-label="이전 주">‹</button>
+   <div class="wk-mid">
+    <div class="wk-date"><span id="wkDate"></span><span class="wk-caret">▾</span></div>
+    <div class="wk-sub" id="wkSub"></div>
+    <select id="weeksel" aria-label="주차 선택"></select>
+   </div>
+   <button id="next" aria-label="다음 주">›</button>
+  </div>
+ </header>
+
+ <div class="grid kpis" id="kpis"></div>
+
+ <div class="grid r2" style="margin-top:16px">
+  <div class="card">
+   <div class="sec-h"><h2><span class="i"></span>출석 추이</h2>
+    <div class="toggle" id="attToggle"><button data-m="week" class="on">주차별</button><button data-m="month">월별</button></div></div>
+   <div class="chart-box"><canvas id="attChart"></canvas></div>
+  </div>
+  <div class="card">
+   <div class="sec-h"><h2><span class="i"></span>학년별 출석률</h2>
+    <div class="toggle" id="grToggle"><button data-m="avg" class="on">누적평균</button><button data-m="week">선택주</button></div></div>
+   <div class="chart-box"><canvas id="grChart"></canvas></div>
+  </div>
+ </div>
+
+ <div class="grid r2" style="margin-top:16px">
+  <div class="card">
+   <div class="sec-h"><h2><span class="i" style="background:var(--red)"></span>결석자 명단 <span id="absWk" class="mut" style="font-weight:600;font-size:12px"></span></h2>
+    <span id="absCnt" class="tag r"></span></div>
+   <div class="list"><table><thead><tr><th>이름</th><th>학년</th><th>구분</th><th>누적 결석</th><th>결석 횟수</th></tr></thead><tbody id="absBody"></tbody></table></div>
+  </div>
+  <div class="card">
+   <div class="sec-h"><h2><span class="i" style="background:var(--green)"></span>개근자 명단</h2>
+    <span id="perfCnt" class="tag g"></span></div>
+   <div id="perfWrap"></div>
+   <div style="margin-top:10px" class="mut" id="nearWrap"></div>
+  </div>
+ </div>
+
+ <div class="grid r2" style="margin-top:16px">
+  <div class="card">
+   <div class="sec-h"><h2><span class="i" style="background:var(--amber)"></span>헌금 현황 <span class="mut" style="font-size:12px;font-weight:600">· 1월~선택주 누적 <span style="opacity:.8">(지목헌금 제외)</span></span></h2>
+    <span id="offTot" class="tag a"></span></div>
+   <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center">
+    <div class="chart-box sm" style="height:230px"><canvas id="offChart"></canvas></div>
+    <div id="offList"></div>
+   </div>
+   <div class="chart-box sm" style="height:150px;margin-top:8px"><canvas id="offMonth"></canvas></div>
+  </div>
+  <div class="card">
+   <div class="sec-h"><h2><span class="i" style="background:var(--violet)"></span>새친구</h2>
+    <span id="nfCnt" class="tag v"></span></div>
+   <div class="list"><table><thead><tr><th>이름</th><th>학년</th><th>등록</th><th>비고</th></tr></thead><tbody id="nfBody"></tbody></table></div>
+   <div id="nfFlow" style="margin-top:14px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.6">
+    <b style="color:var(--violet)">새친구 흐름</b><br><span class="mut">중2 유입이 두드러집니다(앨런·반레이첼·이혜민·이해랑). 이해랑은 7/5 재적으로 편입되었습니다.</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="grid" style="margin-top:16px">
+  <div class="card">
+   <div class="sec-h"><h2><span class="i" style="background:var(--amber)"></span>헌금 참여 명단 <span id="olWk" class="mut" style="font-size:12px;font-weight:600"></span></h2>
+    <span id="olCnt" class="tag a"></span></div>
+   <div class="mut" style="font-size:11.5px;margin:-6px 0 12px">출석부 「헌금명단」 탭 기준 · 개인별 금액은 기록되지 않아 참여 여부/횟수로 집계</div>
+   <div id="olBody"></div>
+  </div>
+ </div>
+
+ <div class="grid" style="margin-top:16px">
+  <div class="card">
+   <div class="sec-h"><h2><span class="i"></span>신급 현황 <span id="sgWk" class="mut" style="font-size:12px;font-weight:600"></span></h2>
+    <span id="sgCnt" class="tag r"></span></div>
+   <div class="mut" style="font-size:11.5px;margin:-6px 0 14px">입회원서 「신급」 기준 · 이후 성례 참여자 반영 · 「모름/받은 적 없음」은 <b>없음</b>으로 집계 · 연 2회(5·12월 첫째주) 갱신</div>
+   <div id="sgBody"></div>
+  </div>
+ </div>
+
+ <div class="visitbar" id="visitbar" style="display:none">
+   <div class="vb-left">
+     <svg class="vb-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+     <span>방문자 · Today <b id="visToday" class="vb-t">–</b> · Total <b id="visTotal" class="vb-n">–</b></span>
+   </div>
+   <button id="visRefresh" class="vb-btn" aria-label="방문자 수 새로고침">
+     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+     새로고침
+   </button>
+ </div>
+ <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const D={"generated": "2026-12-28", "latest_week": "12/27", "note_latest": "261227까지 반영", "kpi": {"jaejeok": 50, "chulseok": 37, "rate": 74.0, "gyeolseok": 7, "jangkyeol": 7, "newfriend_total": 8, "offering_total": 7484500, "perfect_cnt": 11}, "monthly": [{"month": "1월", "avg_chul": 30.8, "avg_jae": 43.0, "rate": 71.5, "weeks": 4}, {"month": "2월", "avg_chul": 28.0, "avg_jae": 43.0, "rate": 65.1, "weeks": 4}, {"month": "3월", "avg_chul": 32.4, "avg_jae": 43.0, "rate": 75.3, "weeks": 5}, {"month": "4월", "avg_chul": 30.2, "avg_jae": 43.0, "rate": 70.3, "weeks": 4}, {"month": "5월", "avg_chul": 27.2, "avg_jae": 42.0, "rate": 64.8, "weeks": 5}, {"month": "6월", "avg_chul": 31.0, "avg_jae": 42.0, "rate": 73.8, "weeks": 4}, {"month": "7월", "avg_chul": 31.8, "avg_jae": 43.0, "rate": 73.8, "weeks": 4}, {"month": "8월", "avg_chul": 32.2, "avg_jae": 45.4, "rate": 70.9, "weeks": 5}, {"month": "9월", "avg_chul": 33.0, "avg_jae": 47.2, "rate": 69.8, "weeks": 4}, {"month": "10월", "avg_chul": 33.2, "avg_jae": 49.8, "rate": 66.8, "weeks": 4}, {"month": "11월", "avg_chul": 36.0, "avg_jae": 50.0, "rate": 72.0, "weeks": 5}, {"month": "12월", "avg_chul": 33.2, "avg_jae": 50.0, "rate": 66.5, "weeks": 4}], "weekly": [{"label": "1/4", "jae": 43, "chul": 33, "gs": 10, "rate": 76.7}, {"label": "1/11", "jae": 43, "chul": 29, "gs": 14, "rate": 67.4}, {"label": "1/18", "jae": 43, "chul": 31, "gs": 12, "rate": 72.1}, {"label": "1/25", "jae": 43, "chul": 30, "gs": 13, "rate": 69.8}, {"label": "2/1", "jae": 43, "chul": 28, "gs": 15, "rate": 65.1}, {"label": "2/8", "jae": 43, "chul": 31, "gs": 12, "rate": 72.1}, {"label": "2/15", "jae": 43, "chul": 23, "gs": 20, "rate": 53.5}, {"label": "2/22", "jae": 43, "chul": 30, "gs": 13, "rate": 69.8}, {"label": "3/1", "jae": 43, "chul": 32, "gs": 11, "rate": 74.4}, {"label": "3/8", "jae": 43, "chul": 35, "gs": 11, "rate": 81.4}, {"label": "3/15", "jae": 43, "chul": 32, "gs": 11, "rate": 74.4}, {"label": "3/22", "jae": 43, "chul": 31, "gs": 12, "rate": 72.1}, {"label": "3/29", "jae": 43, "chul": 32, "gs": 12, "rate": 74.4}, {"label": "4/5", "jae": 43, "chul": 33, "gs": 12, "rate": 76.7}, {"label": "4/12", "jae": 43, "chul": 30, "gs": 14, "rate": 69.8}, {"label": "4/19", "jae": 43, "chul": 32, "gs": 12, "rate": 74.4}, {"label": "4/26", "jae": 43, "chul": 26, "gs": 17, "rate": 60.5}, {"label": "5/3", "jae": 42, "chul": 25, "gs": 17, "rate": 59.5}, {"label": "5/10", "jae": 42, "chul": 30, "gs": 12, "rate": 71.4}, {"label": "5/17", "jae": 42, "chul": 28, "gs": 14, "rate": 66.7}, {"label": "5/24", "jae": 42, "chul": 26, "gs": 16, "rate": 61.9}, {"label": "5/31", "jae": 42, "chul": 27, "gs": 16, "rate": 64.3}, {"label": "6/7", "jae": 42, "chul": 27, "gs": 16, "rate": 64.3}, {"label": "6/14", "jae": 42, "chul": 30, "gs": 15, "rate": 71.4}, {"label": "6/21", "jae": 42, "chul": 33, "gs": 11, "rate": 78.6}, {"label": "6/28", "jae": 42, "chul": 34, "gs": 11, "rate": 81.0}, {"label": "7/5", "jae": 43, "chul": 31, "gs": 13, "rate": 72.1}, {"label": "7/12", "jae": 43, "chul": 32, "gs": 13, "rate": 74.4}, {"label": "7/19", "jae": 43, "chul": 35, "gs": 12, "rate": 81.4}, {"label": "7/26", "jae": 43, "chul": 29, "gs": 16, "rate": 67.4}, {"label": "8/2", "jae": 43, "chul": 32, "gs": 15, "rate": 74.4}, {"label": "8/9", "jae": 43, "chul": 26, "gs": 19, "rate": 60.5}, {"label": "8/16", "jae": 47, "chul": 32, "gs": 15, "rate": 68.1}, {"label": "8/23", "jae": 47, "chul": 36, "gs": 14, "rate": 76.6}, {"label": "8/30", "jae": 47, "chul": 35, "gs": 15, "rate": 74.5}, {"label": "9/6", "jae": 47, "chul": 35, "gs": 14, "rate": 74.5}, {"label": "9/13", "jae": 47, "chul": 32, "gs": 18, "rate": 68.1}, {"label": "9/20", "jae": 47, "chul": 34, "gs": 15, "rate": 72.3}, {"label": "9/27", "jae": 48, "chul": 31, "gs": 17, "rate": 64.6}, {"label": "10/4", "jae": 49, "chul": 35, "gs": 16, "rate": 71.4}, {"label": "10/11", "jae": 50, "chul": 32, "gs": 18, "rate": 64.0}, {"label": "10/18", "jae": 50, "chul": 34, "gs": 16, "rate": 68.0}, {"label": "10/25", "jae": 50, "chul": 32, "gs": 18, "rate": 64.0}, {"label": "11/1", "jae": 50, "chul": 34, "gs": 16, "rate": 68.0}, {"label": "11/8", "jae": 50, "chul": 31, "gs": 20, "rate": 62.0}, {"label": "11/15", "jae": 50, "chul": 34, "gs": 16, "rate": 68.0}, {"label": "11/22", "jae": 50, "chul": 42, "gs": 10, "rate": 84.0}, {"label": "11/29", "jae": 50, "chul": 39, "gs": 11, "rate": 78.0}, {"label": "12/6", "jae": 50, "chul": 33, "gs": 17, "rate": 66.0}, {"label": "12/13", "jae": 50, "chul": 32, "gs": 18, "rate": 64.0}, {"label": "12/20", "jae": 50, "chul": 31, "gs": 19, "rate": 62.0}, {"label": "12/27", "jae": 50, "chul": 37, "gs": 14, "rate": 74.0}], "latest_absent": [{"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "반레이첼", "grade": "중3", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "abs_freq": [{"name": "이슬찬", "grade": "중2", "cnt": 52}, {"name": "조한들", "grade": "중2", "cnt": 51}, {"name": "변형원", "grade": "고3", "cnt": 50}, {"name": "김태영", "grade": "고1", "cnt": 49}, {"name": "홍은솔", "grade": "고2", "cnt": 49}, {"name": "이하영", "grade": "고3", "cnt": 47}, {"name": "정찬빈", "grade": "고3", "cnt": 47}, {"name": "조재희", "grade": "고3", "cnt": 47}, {"name": "박강빈", "grade": "중2", "cnt": 40}, {"name": "김예준", "grade": "중2", "cnt": 38}, {"name": "김한빈", "grade": "중1", "cnt": 34}, {"name": "이민교", "grade": "중2", "cnt": 33}, {"name": "장요셉", "grade": "고3", "cnt": 27}, {"name": "배연희", "grade": "고2", "cnt": 20}, {"name": "유우빈", "grade": "중1", "cnt": 20}, {"name": "김수영", "grade": "중1", "cnt": 18}, {"name": "신승연", "grade": "중2", "cnt": 18}, {"name": "신민준", "grade": "중2", "cnt": 15}, {"name": "김동건", "grade": "중3", "cnt": 10}, {"name": "이해랑", "grade": "중2", "cnt": 10}, {"name": "유세라", "grade": "중2", "cnt": 9}, {"name": "이준서", "grade": "중1", "cnt": 8}, {"name": "김서현", "grade": "중2", "cnt": 7}, {"name": "최유근", "grade": "중1", "cnt": 6}, {"name": "반레이첼", "grade": "중3", "cnt": 5}, {"name": "이주원", "grade": "중2", "cnt": 5}, {"name": "박시우", "grade": "중2", "cnt": 3}, {"name": "박예은", "grade": "고2", "cnt": 3}, {"name": "앨런", "grade": "중2", "cnt": 3}, {"name": "이다온", "grade": "고3", "cnt": 3}, {"name": "이하윤", "grade": "중2", "cnt": 3}, {"name": "김수현", "grade": "고2", "cnt": 2}, {"name": "박봄", "grade": "고1", "cnt": 2}, {"name": "반잭키", "grade": "고2", "cnt": 2}, {"name": "일라이", "grade": "중2", "cnt": 2}, {"name": "최시원", "grade": "중3", "cnt": 2}, {"name": "김지호", "grade": "중1", "cnt": 1}, {"name": "리암", "grade": "고1", "cnt": 1}, {"name": "이지온", "grade": "고2", "cnt": 1}], "perfect": [{"name": "이예승", "grade": "중1", "note": ""}, {"name": "홍예인", "grade": "중1", "note": ""}, {"name": "김주온", "grade": "중2", "note": ""}, {"name": "박온유", "grade": "중2", "note": ""}, {"name": "강민아", "grade": "중2", "note": ""}, {"name": "이예나", "grade": "중3", "note": ""}, {"name": "홍예주", "grade": "고1", "note": ""}, {"name": "김지우", "grade": "고2", "note": ""}, {"name": "강민희", "grade": "고3", "note": ""}, {"name": "이윤지", "grade": "고3", "note": ""}, {"name": "이혜민", "grade": "중3", "note": "신규편입(8/16)"}], "near": [{"name": "김지호", "grade": "중1", "cnt": 1}, {"name": "박시우", "grade": "중2", "cnt": 3}, {"name": "이하윤", "grade": "중2", "cnt": 3}, {"name": "최시원", "grade": "중3", "cnt": 2}, {"name": "박봄", "grade": "고1", "cnt": 2}, {"name": "김수현", "grade": "고2", "cnt": 2}, {"name": "박예은", "grade": "고2", "cnt": 3}, {"name": "이지온", "grade": "고2", "cnt": 1}, {"name": "이다온", "grade": "고3", "cnt": 3}, {"name": "앨런", "grade": "중2", "cnt": 3}, {"name": "반잭키", "grade": "고2", "cnt": 2}, {"name": "일라이", "grade": "중2", "cnt": 2}, {"name": "리암", "grade": "고1", "cnt": 1}], "offering": {"by_cat": [{"cat": "십일조", "amt": 1198000}, {"cat": "감사헌금", "amt": 713000}, {"cat": "주일헌금", "amt": 4708500}, {"cat": "특별헌금", "amt": 0}, {"cat": "선교헌금", "amt": 665000}], "total": 7284500, "monthly": [{"month": "1월", "total": 539000}, {"month": "2월", "total": 728000}, {"month": "3월", "total": 962000}, {"month": "4월", "total": 543000}, {"month": "5월", "total": 596000}, {"month": "6월", "total": 521000}, {"month": "7월", "total": 684000}, {"month": "8월", "total": 667000}, {"month": "9월", "total": 866000}, {"month": "10월", "total": 470000}, {"month": "11월", "total": 456000}, {"month": "12월", "total": 452500}]}, "newfriends": [{"name": "이해랑", "grade": "중2", "date": "7/5 등반", "note": "박시우 전도 · 재적 편입", "wk": 26}, {"name": "반잭키", "grade": "고2", "date": "8/16 등반", "note": "오산고 · 재적 편입", "wk": 22}, {"name": "반레이첼", "grade": "중3", "date": "8/16 등반", "note": "오산중 · Rachel Ban · 재적 편입", "wk": 23}, {"name": "앨런", "grade": "중2", "date": "8/16 등반", "note": "Alan Mathias · 재적 편입", "wk": 26}, {"name": "이혜민", "grade": "중3", "date": "8/16 등반", "note": "송탄중 · 재적 편입", "wk": 27}, {"name": "일라이", "grade": "중2", "date": "9/27 등반", "note": "앨런 동급생 · 재적 편입", "wk": 33}, {"name": "리암", "grade": "고1", "date": "10/4 등반", "note": "10학년 · 재적 편입", "wk": 33}, {"name": "이주원", "grade": "중2", "date": "10/11 등반", "note": "효명중 · 재적 편입", "wk": 33}], "newfriend_report_sum": 52, "grade_latest": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 18, "present": 12, "absent": 6, "rate": 66.7}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 4, "present": 4, "absent": 0, "rate": 100.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 3, "present": 1, "absent": 2, "rate": 33.3}], "grade_avg": [{"grade": "중1", "rate": 79.1}, {"grade": "중2", "rate": 65.0}, {"grade": "중3", "rate": 91.3}, {"grade": "고1", "rate": 69.2}, {"grade": "고2", "rate": 76.8}, {"grade": "고3", "rate": 46.9}, {"grade": "새친구", "rate": 40.2}], "grade_order": ["중1", "중2", "중3", "고1", "고2", "고3", "새친구"], "roster": [{"name": "김수영", "grade": "중1", "joinIdx": 0}, {"name": "김지호", "grade": "중1", "joinIdx": 0}, {"name": "김한빈", "grade": "중1", "joinIdx": 0}, {"name": "유우빈", "grade": "중1", "joinIdx": 0}, {"name": "이예승", "grade": "중1", "joinIdx": 0}, {"name": "이준서", "grade": "중1", "joinIdx": 0}, {"name": "최유근", "grade": "중1", "joinIdx": 0}, {"name": "홍예인", "grade": "중1", "joinIdx": 0}, {"name": "김예준", "grade": "중2", "joinIdx": 0}, {"name": "김주온", "grade": "중2", "joinIdx": 0}, {"name": "박강빈", "grade": "중2", "joinIdx": 0}, {"name": "박시우", "grade": "중2", "joinIdx": 0}, {"name": "박온유", "grade": "중2", "joinIdx": 0}, {"name": "신민준", "grade": "중2", "joinIdx": 0}, {"name": "신승연", "grade": "중2", "joinIdx": 0}, {"name": "이민교", "grade": "중2", "joinIdx": 0}, {"name": "이해랑", "grade": "중2", "joinIdx": 26}, {"name": "이슬찬", "grade": "중2", "joinIdx": 0}, {"name": "강민아", "grade": "중2", "joinIdx": 0}, {"name": "김서현", "grade": "중2", "joinIdx": 0}, {"name": "이하윤", "grade": "중2", "joinIdx": 0}, {"name": "유세라", "grade": "중2", "joinIdx": 0}, {"name": "조한들", "grade": "중2", "joinIdx": 0}, {"name": "김동건", "grade": "중3", "joinIdx": 0}, {"name": "이예나", "grade": "중3", "joinIdx": 0}, {"name": "최시원", "grade": "중3", "joinIdx": 0}, {"name": "김태영", "grade": "고1", "joinIdx": 0}, {"name": "박봄", "grade": "고1", "joinIdx": 0}, {"name": "홍예주", "grade": "고1", "joinIdx": 0}, {"name": "김수현", "grade": "고2", "joinIdx": 0}, {"name": "김지우", "grade": "고2", "joinIdx": 0}, {"name": "박예은", "grade": "고2", "joinIdx": 0}, {"name": "배연희", "grade": "고2", "joinIdx": 0}, {"name": "이지온", "grade": "고2", "joinIdx": 0}, {"name": "홍은솔", "grade": "고2", "joinIdx": 0}, {"name": "강민희", "grade": "고3", "joinIdx": 0}, {"name": "변형원", "grade": "고3", "joinIdx": 0}, {"name": "이다온", "grade": "고3", "joinIdx": 0}, {"name": "이윤지", "grade": "고3", "joinIdx": 0}, {"name": "이하영", "grade": "고3", "joinIdx": 0}, {"name": "장요셉", "grade": "고3", "joinIdx": 0}, {"name": "정찬빈", "grade": "고3", "joinIdx": 0}, {"name": "조재희", "grade": "고3", "joinIdx": 0}, {"name": "앨런", "grade": "중2", "joinIdx": 32}, {"name": "반잭키", "grade": "고2", "joinIdx": 32}, {"name": "반레이첼", "grade": "중3", "joinIdx": 32}, {"name": "이혜민", "grade": "중3", "joinIdx": 32}, {"name": "일라이", "grade": "중2", "joinIdx": 38}, {"name": "리암", "grade": "고1", "joinIdx": 39}, {"name": "이주원", "grade": "중2", "joinIdx": 40}], "excludeCats": ["지목헌금"], "categories": ["십일조", "감사헌금", "주일헌금", "특별헌금", "선교헌금", "지목헌금"], "singeup": {"최시원": "입교", "이예나": "입교", "박봄": "입교", "홍예주": "입교", "김지우": "입교", "배연희": "입교", "이지온": "입교", "이다온": "입교", "이윤지": "입교", "장요셉": "입교", "김주온": "입교", "박예은": "세례", "강민희": "세례", "김한빈": "유아세례", "유우빈": "유아세례", "이예승": "유아세례", "최유근": "유아세례", "홍예인": "유아세례", "강민아": "입교", "김서현": "유아세례", "박온유": "유아세례", "이하윤": "입교", "김동건": "입교", "이하영": "유아세례", "김수영": "없음", "김지호": "없음", "이준서": "없음", "박강빈": "없음", "박시우": "입교", "신승연": "학습", "유세라": "학습", "이민교": "없음", "이슬찬": "없음", "이해랑": "없음", "조한들": "없음", "김수현": "없음", "홍은솔": "없음", "변형원": "없음", "정찬빈": "없음", "조재희": "없음", "김예준": "없음", "김태영": "학습", "신민준": "유아세례", "이혜민": "입교", "앨런": "유아세례", "반잭키": "유아세례", "반레이첼": "유아세례", "이주원": "유아세례", "일라이": "세례", "리암": "세례"}, "singeupMeta": {"source": "입회원서", "updated": "2026-12-15", "next": "매년 5·12월 첫째주 갱신"}, "singeuEdu": {"term": "2026 하반기", "start": "2026-09-20", "end": "2026-11-08", "weeks": 8, "exam": "2026-11-14", "rite": "2026-11-15", "members": [], "completed": [{"name": "신승연", "target": "학습"}, {"name": "유세라", "target": "학습"}, {"name": "박시우", "target": "입교"}, {"name": "강민아", "target": "입교"}, {"name": "김주온", "target": "입교"}, {"name": "이하윤", "target": "입교"}], "completedOn": "2026-11-15"}, "weekly_detail": {"1/4": {"jae": 43, "chul": 33, "gs": 10, "jk": 0, "sc": 0, "tea": 14, "oc": [0, 20000, 112000, 0, 0, 0], "offeringAll": 132000, "rate": 76.7, "offering": 132000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "최유근", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 11, "absent": 4, "rate": 73.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "1/11": {"jae": 43, "chul": 29, "gs": 14, "jk": 0, "sc": 0, "tea": 14, "oc": [10000, 0, 154000, 0, 0, 0], "offeringAll": 164000, "rate": 67.4, "offering": 164000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이다온", "grade": "고3", "chronic": false}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 8, "absent": 7, "rate": 53.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "1/18": {"jae": 43, "chul": 31, "gs": 12, "jk": 0, "sc": 0, "tea": 14, "oc": [15000, 0, 102000, 0, 5000, 0], "offeringAll": 122000, "rate": 72.1, "offering": 122000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "박봄", "grade": "고1", "chronic": false}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 12, "absent": 3, "rate": 80.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 1, "absent": 2, "rate": 33.3}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "1/25": {"jae": 43, "chul": 30, "gs": 13, "jk": 0, "sc": 0, "tea": 14, "oc": [30000, 0, 86000, 0, 5000, 0], "offeringAll": 121000, "rate": 69.8, "offering": 121000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "박봄", "grade": "고1", "chronic": false}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 9, "absent": 6, "rate": 60.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 1, "absent": 2, "rate": 33.3}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "2/1": {"jae": 43, "chul": 28, "gs": 10, "jk": 5, "sc": 0, "tea": 14, "oc": [0, 0, 109000, 0, 5000, 0], "offeringAll": 114000, "rate": 65.1, "offering": 114000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "최유근", "grade": "중1", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 15, "present": 9, "absent": 6, "rate": 60.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "2/8": {"jae": 43, "chul": 31, "gs": 7, "jk": 5, "sc": 0, "tea": 14, "oc": [16000, 0, 97000, 0, 5000, 0], "offeringAll": 118000, "rate": 72.1, "offering": 118000, "absent": [{"name": "이준서", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "2/15": {"jae": 43, "chul": 23, "gs": 14, "jk": 6, "sc": 0, "tea": 14, "oc": [110000, 50000, 72000, 0, 0, 0], "offeringAll": 232000, "rate": 53.5, "offering": 232000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "최유근", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "박시우", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "박예은", "grade": "고2", "chronic": false}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이다온", "grade": "고3", "chronic": false}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 15, "present": 7, "absent": 8, "rate": 46.7}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 4, "absent": 2, "rate": 66.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "2/22": {"jae": 43, "chul": 30, "gs": 6, "jk": 7, "sc": 0, "tea": 14, "oc": [145000, 5000, 104000, 0, 10000, 0], "offeringAll": 264000, "rate": 69.8, "offering": 264000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "3/1": {"jae": 43, "chul": 32, "gs": 3, "jk": 8, "sc": 0, "tea": 14, "oc": [90000, 300000, 94000, 0, 5000, 0], "offeringAll": 489000, "rate": 74.4, "offering": 489000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "최유근", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 11, "absent": 4, "rate": 73.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 6, "absent": 0, "rate": 100.0}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "3/8": {"jae": 43, "chul": 35, "gs": 2, "jk": 9, "sc": 3, "tea": 14, "oc": [30000, 0, 109000, 0, 5000, 0], "offeringAll": 144000, "rate": 81.4, "offering": 144000, "absent": [{"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 8, "absent": 0, "rate": 100.0}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 3, "absent": 1, "rate": 75.0}]}, "3/15": {"jae": 43, "chul": 32, "gs": 3, "jk": 8, "sc": 0, "tea": 14, "oc": [0, 0, 109000, 0, 20000, 0], "offeringAll": 129000, "rate": 74.4, "offering": 129000, "absent": [{"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "최유근", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 12, "absent": 3, "rate": 80.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 0, "absent": 4, "rate": 0.0}]}, "3/22": {"jae": 43, "chul": 31, "gs": 4, "jk": 8, "sc": 0, "tea": 14, "oc": [0, 0, 74000, 0, 5000, 0], "offeringAll": 79000, "rate": 72.1, "offering": 79000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 11, "absent": 4, "rate": 73.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 0, "absent": 4, "rate": 0.0}]}, "3/29": {"jae": 43, "chul": 32, "gs": 5, "jk": 7, "sc": 1, "tea": 14, "oc": [0, 0, 0, 0, 121000, 0], "offeringAll": 121000, "rate": 74.4, "offering": 121000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "이준서", "grade": "중1", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 12, "absent": 3, "rate": 80.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 1, "absent": 3, "rate": 25.0}]}, "4/5": {"jae": 43, "chul": 33, "gs": 4, "jk": 8, "sc": 2, "tea": 14, "oc": [5000, 99000, 102000, 0, 11000, 0], "offeringAll": 217000, "rate": 76.7, "offering": 217000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 12, "absent": 3, "rate": 80.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "4/12": {"jae": 43, "chul": 30, "gs": 7, "jk": 7, "sc": 1, "tea": 14, "oc": [0, 28000, 54000, 0, 15000, 0], "offeringAll": 97000, "rate": 69.8, "offering": 97000, "absent": [{"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 8, "absent": 0, "rate": 100.0}, {"grade": "중2", "size": 15, "present": 8, "absent": 7, "rate": 53.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 1, "absent": 3, "rate": 25.0}]}, "4/19": {"jae": 43, "chul": 32, "gs": 4, "jk": 8, "sc": 2, "tea": 14, "oc": [0, 0, 109000, 0, 5000, 0], "offeringAll": 114000, "rate": 74.4, "offering": 114000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "4/26": {"jae": 43, "chul": 26, "gs": 9, "jk": 8, "sc": 0, "tea": 14, "oc": [10000, 0, 85000, 0, 20000, 0], "offeringAll": 115000, "rate": 60.5, "offering": 115000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "이하윤", "grade": "중2", "chronic": false}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 7, "absent": 8, "rate": 46.7}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 0, "absent": 4, "rate": 0.0}]}, "5/3": {"jae": 42, "chul": 25, "gs": 10, "jk": 7, "sc": 0, "tea": 14, "oc": [5000, 0, 78000, 0, 6000, 0], "offeringAll": 89000, "rate": 59.5, "offering": 89000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "이준서", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "박시우", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "최시원", "grade": "중3", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "박예은", "grade": "고2", "chronic": false}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 15, "present": 8, "absent": 7, "rate": 53.3}, {"grade": "중3", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 0, "absent": 4, "rate": 0.0}]}, "5/10": {"jae": 42, "chul": 30, "gs": 5, "jk": 7, "sc": 0, "tea": 15, "oc": [31000, 0, 107000, 0, 20000, 0], "offeringAll": 158000, "rate": 71.4, "offering": 158000, "absent": [{"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 11, "absent": 4, "rate": 73.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 0, "absent": 4, "rate": 0.0}]}, "5/17": {"jae": 42, "chul": 28, "gs": 7, "jk": 7, "sc": 0, "tea": 15, "oc": [65000, 0, 84000, 0, 5000, 0], "offeringAll": 154000, "rate": 66.7, "offering": 154000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "이하윤", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 0, "absent": 4, "rate": 0.0}]}, "5/24": {"jae": 42, "chul": 26, "gs": 9, "jk": 7, "sc": 0, "tea": 15, "oc": [0, 0, 93000, 0, 4000, 0], "offeringAll": 97000, "rate": 61.9, "offering": 97000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "박시우", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "박예은", "grade": "고2", "chronic": false}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 8, "absent": 7, "rate": 53.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 4, "absent": 2, "rate": 66.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 0, "absent": 4, "rate": 0.0}]}, "5/31": {"jae": 42, "chul": 27, "gs": 9, "jk": 7, "sc": 1, "tea": 15, "oc": [10000, 0, 83000, 0, 5000, 0], "offeringAll": 98000, "rate": 64.3, "offering": 98000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "이준서", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 1, "absent": 3, "rate": 25.0}]}, "6/7": {"jae": 42, "chul": 27, "gs": 7, "jk": 9, "sc": 1, "tea": 15, "oc": [16000, 0, 87000, 0, 15000, 0], "offeringAll": 118000, "rate": 64.3, "offering": 118000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김지호", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 1, "absent": 3, "rate": 25.0}]}, "6/14": {"jae": 42, "chul": 30, "gs": 5, "jk": 10, "sc": 2, "tea": 15, "oc": [5000, 0, 113000, 0, 5000, 0], "offeringAll": 123000, "rate": 71.4, "offering": 123000, "absent": [{"name": "이준서", "grade": "중1", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 9, "absent": 6, "rate": 60.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "6/21": {"jae": 42, "chul": 33, "gs": 1, "jk": 10, "sc": 2, "tea": 15, "oc": [1000, 0, 102000, 0, 5000, 0], "offeringAll": 108000, "rate": 78.6, "offering": 108000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 12, "absent": 3, "rate": 80.0}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "6/28": {"jae": 42, "chul": 34, "gs": 1, "jk": 10, "sc": 3, "tea": 15, "oc": [0, 0, 92000, 0, 80000, 0], "offeringAll": 172000, "rate": 81.0, "offering": 172000, "absent": [{"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "최시원", "grade": "중3", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 8, "absent": 0, "rate": 100.0}, {"grade": "중2", "size": 15, "present": 12, "absent": 3, "rate": 80.0}, {"grade": "중3", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 3, "absent": 1, "rate": 75.0}]}, "7/5": {"jae": 43, "chul": 31, "gs": 4, "jk": 9, "sc": 1, "tea": 15, "oc": [0, 75000, 113000, 0, 0, 0], "offeringAll": 188000, "rate": 72.1, "offering": 188000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 11, "absent": 4, "rate": 73.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "7/12": {"jae": 43, "chul": 32, "gs": 5, "jk": 8, "sc": 2, "tea": 15, "oc": [0, 0, 75000, 0, 5000, 200000], "offeringAll": 280000, "rate": 74.4, "offering": 80000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 15, "present": 11, "absent": 4, "rate": 73.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 5, "absent": 1, "rate": 83.3}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "7/19": {"jae": 43, "chul": 35, "gs": 4, "jk": 8, "sc": 4, "tea": 15, "oc": [0, 0, 112000, 0, 5000, 0], "offeringAll": 117000, "rate": 81.4, "offering": 117000, "absent": [{"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 8, "absent": 0, "rate": 100.0}, {"grade": "중2", "size": 15, "present": 11, "absent": 4, "rate": 73.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 4, "absent": 2, "rate": 66.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 4, "absent": 0, "rate": 100.0}]}, "7/26": {"jae": 43, "chul": 29, "gs": 8, "jk": 8, "sc": 2, "tea": 15, "oc": [3000, 0, 91000, 0, 5000, 0], "offeringAll": 99000, "rate": 67.4, "offering": 99000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 15, "present": 8, "absent": 7, "rate": 53.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 4, "absent": 2, "rate": 66.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "8/2": {"jae": 43, "chul": 32, "gs": 7, "jk": 8, "sc": 4, "tea": 15, "oc": [0, 20000, 126000, 0, 5000, 0], "offeringAll": 151000, "rate": 74.4, "offering": 151000, "absent": [{"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 8, "absent": 0, "rate": 100.0}, {"grade": "중2", "size": 15, "present": 8, "absent": 7, "rate": 53.3}, {"grade": "중3", "size": 3, "present": 3, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 4, "absent": 2, "rate": 66.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 4, "present": 4, "absent": 0, "rate": 100.0}]}, "8/9": {"jae": 43, "chul": 26, "gs": 11, "jk": 8, "sc": 2, "tea": 15, "oc": [5000, 36000, 74000, 0, 5000, 0], "offeringAll": 120000, "rate": 60.5, "offering": 120000, "absent": [{"name": "배연희", "grade": "고2", "chronic": true}, {"name": "이지온", "grade": "고2", "chronic": false}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이다온", "grade": "고3", "chronic": false}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "이준서", "grade": "중1", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 15, "present": 10, "absent": 5, "rate": 66.7}, {"grade": "중3", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 6, "present": 3, "absent": 3, "rate": 50.0}, {"grade": "고3", "size": 8, "present": 2, "absent": 6, "rate": 25.0}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "8/16": {"jae": 47, "chul": 32, "gs": 6, "jk": 9, "sc": 0, "tea": 15, "oc": [76000, 5000, 86000, 0, 5000, 0], "offeringAll": 172000, "rate": 68.1, "offering": 172000, "absent": [{"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 16, "present": 9, "absent": 7, "rate": 56.2}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "8/23": {"jae": 47, "chul": 36, "gs": 6, "jk": 8, "sc": 3, "tea": 15, "oc": [3000, 0, 84000, 0, 5000, 0], "offeringAll": 92000, "rate": 76.6, "offering": 92000, "absent": [{"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "이준서", "grade": "중1", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "중2", "size": 16, "present": 12, "absent": 4, "rate": 75.0}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "새친구", "size": 3, "present": 3, "absent": 0, "rate": 100.0}]}, "8/30": {"jae": 47, "chul": 35, "gs": 9, "jk": 6, "sc": 3, "tea": 15, "oc": [26000, 0, 101000, 0, 5000, 0], "offeringAll": 132000, "rate": 74.5, "offering": 132000, "absent": [{"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "반레이첼", "grade": "중3", "chronic": false}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 16, "present": 11, "absent": 5, "rate": 68.8}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 7, "present": 6, "absent": 1, "rate": 85.7}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 3, "present": 3, "absent": 0, "rate": 100.0}]}, "9/6": {"jae": 47, "chul": 35, "gs": 7, "jk": 7, "sc": 2, "tea": 15, "oc": [17000, 20000, 86000, 0, 5000, 0], "offeringAll": 128000, "rate": 74.5, "offering": 128000, "absent": [{"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 16, "present": 12, "absent": 4, "rate": 75.0}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 3, "present": 2, "absent": 1, "rate": 66.7}]}, "9/13": {"jae": 47, "chul": 32, "gs": 10, "jk": 8, "sc": 3, "tea": 15, "oc": [6000, 0, 79000, 0, 5000, 0], "offeringAll": 90000, "rate": 68.1, "offering": 90000, "absent": [{"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "반잭키", "grade": "고2", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "최유근", "grade": "중1", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "반레이첼", "grade": "중3", "chronic": false}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 16, "present": 10, "absent": 6, "rate": 62.5}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 7, "present": 4, "absent": 3, "rate": 57.1}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 3, "present": 3, "absent": 0, "rate": 100.0}]}, "9/20": {"jae": 47, "chul": 34, "gs": 7, "jk": 8, "sc": 2, "tea": 15, "oc": [35000, 10000, 89000, 0, 5000, 0], "offeringAll": 139000, "rate": 72.3, "offering": 139000, "absent": [{"name": "김태영", "grade": "고1", "chronic": true}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 16, "present": 11, "absent": 5, "rate": 68.8}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "9/27": {"jae": 48, "chul": 31, "gs": 7, "jk": 10, "sc": 0, "tea": 15, "oc": [256000, 0, 93000, 0, 160000, 0], "offeringAll": 509000, "rate": 64.6, "offering": 509000, "absent": [{"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "앨런", "grade": "중2", "chronic": false}, {"name": "일라이", "grade": "중2", "chronic": false}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 17, "present": 8, "absent": 9, "rate": 47.1}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 3, "present": 2, "absent": 1, "rate": 66.7}, {"grade": "고2", "size": 7, "present": 6, "absent": 1, "rate": 85.7}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 3, "present": 0, "absent": 3, "rate": 0.0}]}, "10/4": {"jae": 49, "chul": 35, "gs": 6, "jk": 10, "sc": 2, "tea": 15, "oc": [20000, 0, 99000, 0, 5000, 0], "offeringAll": 124000, "rate": 71.4, "offering": 124000, "absent": [{"name": "김수현", "grade": "고2", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 17, "present": 10, "absent": 7, "rate": 58.8}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 4, "absent": 3, "rate": 57.1}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 4, "present": 2, "absent": 2, "rate": 50.0}]}, "10/11": {"jae": 50, "chul": 32, "gs": 6, "jk": 12, "sc": 0, "tea": 15, "oc": [8000, 10000, 88000, 0, 5000, 0], "offeringAll": 111000, "rate": 64.0, "offering": 111000, "absent": [{"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 18, "present": 10, "absent": 8, "rate": 55.6}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 2, "present": 0, "absent": 2, "rate": 0.0}]}, "10/18": {"jae": 50, "chul": 34, "gs": 6, "jk": 10, "sc": 0, "tea": 15, "oc": [16000, 0, 96000, 0, 5000, 0], "offeringAll": 117000, "rate": 68.0, "offering": 117000, "absent": [{"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김수영", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 18, "present": 13, "absent": 5, "rate": 72.2}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "10/25": {"jae": 50, "chul": 32, "gs": 7, "jk": 11, "sc": 0, "tea": 15, "oc": [0, 0, 113000, 0, 5000, 0], "offeringAll": 118000, "rate": 64.0, "offering": 118000, "absent": [{"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "이주원", "grade": "중2", "chronic": false}, {"name": "김동건", "grade": "중3", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 18, "present": 11, "absent": 7, "rate": 61.1}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "11/1": {"jae": 50, "chul": 34, "gs": 7, "jk": 9, "sc": 0, "tea": 15, "oc": [0, 0, 81000, 0, 5000, 0], "offeringAll": 86000, "rate": 68.0, "offering": 86000, "absent": [{"name": "김태영", "grade": "고1", "chronic": true}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "이하윤", "grade": "중2", "chronic": false}, {"name": "유세라", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "이주원", "grade": "중2", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 18, "present": 10, "absent": 8, "rate": 55.6}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 6, "absent": 1, "rate": 85.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 0, "present": 0, "absent": 0, "rate": 0.0}]}, "11/8": {"jae": 50, "chul": 31, "gs": 10, "jk": 10, "sc": 1, "tea": 15, "oc": [0, 0, 66000, 0, 5000, 0], "offeringAll": 71000, "rate": 62.0, "offering": 71000, "absent": [{"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김수영", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "앨런", "grade": "중2", "chronic": false}, {"name": "이주원", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "리암", "grade": "고1", "chronic": false}, {"name": "일라이", "grade": "중2", "chronic": false}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 18, "present": 9, "absent": 9, "rate": 50.0}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 4, "present": 2, "absent": 2, "rate": 50.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 1, "present": 1, "absent": 0, "rate": 100.0}]}, "11/15": {"jae": 50, "chul": 34, "gs": 7, "jk": 9, "sc": 0, "tea": 15, "oc": [0, 0, 77000, 0, 0, 0], "offeringAll": 77000, "rate": 68.0, "offering": 77000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 6, "absent": 2, "rate": 75.0}, {"grade": "중2", "size": 18, "present": 11, "absent": 7, "rate": 61.1}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 6, "absent": 1, "rate": 85.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 1, "present": 0, "absent": 1, "rate": 0.0}]}, "11/22": {"jae": 50, "chul": 42, "gs": 2, "jk": 8, "sc": 2, "tea": 15, "oc": [10000, 35000, 70000, 0, 3000, 0], "offeringAll": 118000, "rate": 84.0, "offering": 118000, "absent": [{"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "이하영", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}, {"name": "유우빈", "grade": "중1", "chronic": false}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 18, "present": 16, "absent": 2, "rate": 88.9}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 6, "absent": 1, "rate": 85.7}, {"grade": "고3", "size": 8, "present": 3, "absent": 5, "rate": 37.5}, {"grade": "새친구", "size": 2, "present": 2, "absent": 0, "rate": 100.0}]}, "11/29": {"jae": 50, "chul": 39, "gs": 7, "jk": 4, "sc": 0, "tea": 15, "oc": [20000, 0, 79000, 0, 5000, 0], "offeringAll": 104000, "rate": 78.0, "offering": 104000, "absent": [{"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "앨런", "grade": "중2", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 18, "present": 12, "absent": 6, "rate": 66.7}, {"grade": "중3", "size": 5, "present": 5, "absent": 0, "rate": 100.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "새친구", "size": 2, "present": 0, "absent": 2, "rate": 0.0}]}, "12/6": {"jae": 50, "chul": 33, "gs": 12, "jk": 5, "sc": 0, "tea": 15, "oc": [6000, 0, 88500, 0, 15000, 0], "offeringAll": 109500, "rate": 66.0, "offering": 109500, "absent": [{"name": "김태영", "grade": "고1", "chronic": true}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "이주원", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 18, "present": 10, "absent": 8, "rate": 55.6}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 2, "present": 0, "absent": 2, "rate": 0.0}]}, "12/13": {"jae": 50, "chul": 32, "gs": 13, "jk": 5, "sc": 0, "tea": 15, "oc": [1000, 0, 89000, 0, 5000, 0], "offeringAll": 95000, "rate": 64.0, "offering": 95000, "absent": [{"name": "김한빈", "grade": "중1", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신민준", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "이주원", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "반레이첼", "grade": "중3", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "김동건", "grade": "중3", "chronic": false}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 18, "present": 10, "absent": 8, "rate": 55.6}, {"grade": "중3", "size": 5, "present": 3, "absent": 2, "rate": 60.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 2, "present": 0, "absent": 2, "rate": 0.0}]}, "12/20": {"jae": 50, "chul": 31, "gs": 14, "jk": 5, "sc": 0, "tea": 15, "oc": [65000, 0, 54000, 0, 5000, 0], "offeringAll": 124000, "rate": 62.0, "offering": 124000, "absent": [{"name": "김수영", "grade": "중1", "chronic": false}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "이준서", "grade": "중1", "chronic": false}, {"name": "김예준", "grade": "중2", "chronic": false}, {"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이해랑", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "김수현", "grade": "고2", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "반잭키", "grade": "고2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "반레이첼", "grade": "중3", "chronic": false}, {"name": "김태영", "grade": "고1", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 5, "absent": 3, "rate": 62.5}, {"grade": "중2", "size": 18, "present": 12, "absent": 6, "rate": 66.7}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 4, "present": 3, "absent": 1, "rate": 75.0}, {"grade": "고2", "size": 7, "present": 3, "absent": 4, "rate": 42.9}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 2, "present": 0, "absent": 2, "rate": 0.0}]}, "12/27": {"jae": 50, "chul": 37, "gs": 7, "jk": 7, "sc": 1, "tea": 15, "oc": [31000, 0, 88000, 0, 5000, 0], "offeringAll": 124000, "rate": 74.0, "offering": 124000, "absent": [{"name": "박강빈", "grade": "중2", "chronic": false}, {"name": "신승연", "grade": "중2", "chronic": false}, {"name": "이민교", "grade": "중2", "chronic": false}, {"name": "이슬찬", "grade": "중2", "chronic": true}, {"name": "유우빈", "grade": "중1", "chronic": false}, {"name": "김서현", "grade": "중2", "chronic": false}, {"name": "조한들", "grade": "중2", "chronic": true}, {"name": "반레이첼", "grade": "중3", "chronic": false}, {"name": "배연희", "grade": "고2", "chronic": true}, {"name": "홍은솔", "grade": "고2", "chronic": true}, {"name": "변형원", "grade": "고3", "chronic": true}, {"name": "장요셉", "grade": "고3", "chronic": false}, {"name": "정찬빈", "grade": "고3", "chronic": true}, {"name": "조재희", "grade": "고3", "chronic": true}], "grade": [{"grade": "중1", "size": 8, "present": 7, "absent": 1, "rate": 87.5}, {"grade": "중2", "size": 18, "present": 12, "absent": 6, "rate": 66.7}, {"grade": "중3", "size": 5, "present": 4, "absent": 1, "rate": 80.0}, {"grade": "고1", "size": 4, "present": 4, "absent": 0, "rate": 100.0}, {"grade": "고2", "size": 7, "present": 5, "absent": 2, "rate": 71.4}, {"grade": "고3", "size": 8, "present": 4, "absent": 4, "rate": 50.0}, {"grade": "새친구", "size": 3, "present": 1, "absent": 2, "rate": 33.3}]}}, "year": 2026, "archives": [], "carry": {}, "order": ["1/4", "1/11", "1/18", "1/25", "2/1", "2/8", "2/15", "2/22", "3/1", "3/8", "3/15", "3/22", "3/29", "4/5", "4/12", "4/19", "4/26", "5/3", "5/10", "5/17", "5/24", "5/31", "6/7", "6/14", "6/21", "6/28", "7/5", "7/12", "7/19", "7/26", "8/2", "8/9", "8/16", "8/23", "8/30", "9/6", "9/13", "9/20", "9/27", "10/4", "10/11", "10/18", "10/25", "11/1", "11/8", "11/15", "11/22", "11/29", "12/6", "12/13", "12/20", "12/27"], "offerList": {"rows": [{"date": "2026-01-04", "wk": "1/4", "item": "감사헌금", "amt": 20000, "names": ["박예은"], "note": "박시우 (신년감사)", "idx": 0}, {"date": "2026-01-04", "wk": "1/4", "item": "주일헌금", "amt": 112000, "names": ["강민아", "신민준", "유세라", "김주온", "박시우", "박온유", "이윤지", "이준서", "강민희", "김한빈", "홍예인", "홍예주", "이예나", "이예승", "이지온", "이다온", "김지우"], "note": "", "idx": 0}, {"date": "2026-01-11", "wk": "1/11", "item": "십일조", "amt": 10000, "names": ["박예은"], "note": "", "idx": 1}, {"date": "2026-01-11", "wk": "1/11", "item": "주일헌금", "amt": 154000, "names": ["이윤지", "박봄", "강민아", "이예승", "홍예인", "홍예주", "최유근", "김수영", "배연희", "박시우", "강민희", "이준서", "이지온", "김지우", "박온유", "이하윤", "김수현", "박예은"], "note": "", "idx": 1}, {"date": "2026-01-18", "wk": "1/18", "item": "구제/선교", "amt": 5000, "names": ["강민희"], "note": "", "idx": 2}, {"date": "2026-01-18", "wk": "1/18", "item": "십일조", "amt": 15000, "names": ["박예은", "홍예주"], "note": "", "idx": 2}, {"date": "2026-01-18", "wk": "1/18", "item": "주일헌금", "amt": 102000, "names": ["박예은", "강민아", "박시우", "이준서", "이지온", "이다온", "박온유", "이윤지", "이예나", "강민희", "배연희", "홍예인", "홍예주", "이예승", "김주온", "유세라", "김지우"], "note": "", "idx": 2}, {"date": "2026-01-25", "wk": "1/25", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 3}, {"date": "2026-01-25", "wk": "1/25", "item": "십일조", "amt": 30000, "names": ["강민희", "박시우"], "note": "", "idx": 3}, {"date": "2026-01-25", "wk": "1/25", "item": "주일헌금", "amt": 86000, "names": ["홍예주", "박시우", "홍예인", "유세라", "이윤지", "김수현", "김지우", "박예은", "강민아", "배연희", "이예승", "최시원", "박온유", "이예나", "이지온", "이준서", "이다온", "이하윤"], "note": "", "idx": 3}, {"date": "2026-02-01", "wk": "2/1", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 4}, {"date": "2026-02-01", "wk": "2/1", "item": "주일헌금", "amt": 109000, "names": ["김지호", "김지우", "박봄", "김수현", "김주온", "유세라", "이윤지", "박예은", "강민희", "홍예주", "홍예인", "배연희", "이예승", "이준서", "박시우", "박온유", "이다온", "강민아", "이지온"], "note": "", "idx": 4}, {"date": "2026-02-08", "wk": "2/8", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 5}, {"date": "2026-02-08", "wk": "2/8", "item": "십일조", "amt": 16000, "names": ["김지호", "강민아"], "note": "", "idx": 5}, {"date": "2026-02-08", "wk": "2/8", "item": "주일헌금", "amt": 97000, "names": ["유세라", "강민희", "박시우", "김지우", "박예은", "홍예주", "이지온", "이다온", "이예승", "박온유", "강민아", "배연희", "박봄", "이윤지", "홍예인", "김수영", "신민준", "김동건", "김한빈"], "note": "", "idx": 5}, {"date": "2026-02-15", "wk": "2/15", "item": "감사헌금", "amt": 50000, "names": ["강민희"], "note": "", "idx": 6}, {"date": "2026-02-15", "wk": "2/15", "item": "십일조", "amt": 110000, "names": ["강민희", "박봄"], "note": "", "idx": 6}, {"date": "2026-02-15", "wk": "2/15", "item": "주일헌금", "amt": 72000, "names": ["이예승", "이지온", "신민준", "김수영", "배연희", "김동건", "이준서", "박온유", "이윤지", "홍예인", "강민희", "김지우", "홍예주", "강민아"], "note": "", "idx": 6}, {"date": "2026-02-22", "wk": "2/22", "item": "감사헌금", "amt": 5000, "names": ["강민아"], "note": "", "idx": 7}, {"date": "2026-02-22", "wk": "2/22", "item": "구제/선교", "amt": 10000, "names": [], "note": "무명", "idx": 7}, {"date": "2026-02-22", "wk": "2/22", "item": "십일조", "amt": 145000, "names": ["강민희", "박예은", "이예승", "박시우", "김수현"], "note": "", "idx": 7}, {"date": "2026-02-22", "wk": "2/22", "item": "주일헌금", "amt": 104000, "names": ["이윤지", "김수현", "유세라", "박봄", "이민교", "박시우", "최유근", "홍예주", "홍예인", "배연희", "박예은", "박온유", "김한빈", "이지온", "이다온", "이준서", "강민희", "강민아"], "note": "조현태", "idx": 7}, {"date": "2026-03-01", "wk": "3/1", "item": "감사헌금", "amt": 200000, "names": [], "note": "무명", "idx": 8}, {"date": "2026-03-01", "wk": "3/1", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 8}, {"date": "2026-03-01", "wk": "3/1", "item": "십일조", "amt": 90000, "names": ["최시원", "홍예주", "홍예인"], "note": "", "idx": 8}, {"date": "2026-03-01", "wk": "3/1", "item": "주일헌금", "amt": 194000, "names": ["박예은", "강민아", "김지우", "이윤지", "이지온", "이다온", "최유근", "박봄", "강민희", "김수영", "이예승", "이준서", "박온유", "배연희", "홍예주", "홍예인", "박시우", "김수현"], "note": "", "idx": 8}, {"date": "2026-03-08", "wk": "3/8", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 9}, {"date": "2026-03-08", "wk": "3/8", "item": "십일조", "amt": 3000, "names": ["박예은"], "note": "", "idx": 9}, {"date": "2026-03-08", "wk": "3/8", "item": "주일헌금", "amt": 109000, "names": ["이준서", "이윤지", "홍예주", "홍예인", "김한빈", "이지온", "이다온", "박시우", "박온유", "이예승", "김수현", "유세라", "김지우", "강민아", "강민희", "이예나", "박봄", "박예은"], "note": "", "idx": 9}, {"date": "2026-03-15", "wk": "3/15", "item": "구제/선교", "amt": 20000, "names": ["강민아"], "note": "", "idx": 10}, {"date": "2026-03-15", "wk": "3/15", "item": "주일헌금", "amt": 109000, "names": ["배연희", "이준서", "박온유", "이예승", "강민아", "홍예인", "유세라", "박봄", "홍예주", "이윤지", "김한빈", "이하윤", "김수현", "김지우", "김동건", "이지온", "이다온", "박시우", "김수영", "이예나"], "note": "", "idx": 10}, {"date": "2026-03-22", "wk": "3/22", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 11}, {"date": "2026-03-22", "wk": "3/22", "item": "주일헌금", "amt": 74000, "names": ["박온유", "이하윤", "박예은", "박봄", "이윤지", "최유근", "이지온", "이다온", "이예승", "박시우", "이준서", "홍예주", "홍예인", "배연희", "신민준", "김수현", "김주온", "김지우"], "note": "", "idx": 11}, {"date": "2026-03-29", "wk": "3/29", "item": "구제/선교", "amt": 121000, "names": ["이예승", "김주온", "박봄", "홍예주", "이윤지", "박예은", "배연희", "홍예인", "강민희", "강민아", "이하윤"], "note": "+무명 4명", "idx": 12}, {"date": "2026-04-05", "wk": "4/5", "item": "감사헌금", "amt": 99000, "names": ["김지호", "김동건", "김서현", "이지온", "이다온", "박온유", "이예승", "배연희", "이예나", "유세라", "박봄", "이윤지", "홍예주", "박예은"], "note": "부활절", "idx": 13}, {"date": "2026-04-05", "wk": "4/5", "item": "구제/선교", "amt": 11000, "names": ["강민아"], "note": "+무명 1명", "idx": 13}, {"date": "2026-04-05", "wk": "4/5", "item": "십일조", "amt": 5000, "names": ["박예은"], "note": "", "idx": 13}, {"date": "2026-04-05", "wk": "4/5", "item": "주일헌금", "amt": 102000, "names": ["이윤지", "박시우", "이예승", "홍예인", "박예은", "강민아", "김수현", "박온유", "김지우"], "note": "", "idx": 13}, {"date": "2026-04-12", "wk": "4/12", "item": "감사헌금", "amt": 28000, "names": ["홍예주", "홍예인", "김지우"], "note": "", "idx": 14}, {"date": "2026-04-12", "wk": "4/12", "item": "구제/선교", "amt": 15000, "names": [], "note": "무명 2명", "idx": 14}, {"date": "2026-04-12", "wk": "4/12", "item": "주일헌금", "amt": 54000, "names": ["박예은", "배연희", "김주온", "이예승", "이윤지", "김동건", "이예나", "강민아", "강민희"], "note": "+무명 4명", "idx": 14}, {"date": "2026-04-19", "wk": "4/19", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 15}, {"date": "2026-04-19", "wk": "4/19", "item": "주일헌금", "amt": 109000, "names": ["박봄", "김수현", "홍예주", "홍예인", "이윤지", "배연희", "박예은", "김지우", "이예승", "김주온", "유세라", "최유근", "이다온", "이지온", "김동건", "이하윤", "박온유"], "note": "", "idx": 15}, {"date": "2026-04-26", "wk": "4/26", "item": "구제/선교", "amt": 20000, "names": ["홍예인", "홍예주", "강민아", "강민희"], "note": "사이판 선교", "idx": 16}, {"date": "2026-04-26", "wk": "4/26", "item": "십일조", "amt": 10000, "names": ["박봄"], "note": "", "idx": 16}, {"date": "2026-04-26", "wk": "4/26", "item": "주일헌금", "amt": 85000, "names": ["이다온", "박온유", "이지온", "박시우", "강민희", "강민아", "이윤지", "홍예주", "홍예인", "배연희", "박예은", "김수현", "김지우", "김주온"], "note": "", "idx": 16}, {"date": "2026-05-03", "wk": "5/3", "item": "구제/선교", "amt": 6000, "names": ["강민아"], "note": "+무명 · 사이판 1 000 포함", "idx": 17}, {"date": "2026-05-03", "wk": "5/3", "item": "십일조", "amt": 5000, "names": ["홍예인"], "note": "", "idx": 17}, {"date": "2026-05-03", "wk": "5/3", "item": "주일헌금", "amt": 78000, "names": ["이하윤", "이예승", "이지온", "이다온", "강민희", "박온유", "이윤지", "배연희", "홍예주", "홍예인", "김수현", "김지우", "강민아"], "note": "", "idx": 17}, {"date": "2026-05-10", "wk": "5/10", "item": "구제/선교", "amt": 20000, "names": ["강민희"], "note": "+무명 · 사이판 특별 10 000 포함", "idx": 18}, {"date": "2026-05-10", "wk": "5/10", "item": "십일조", "amt": 31000, "names": ["강민아", "홍예인"], "note": "", "idx": 18}, {"date": "2026-05-10", "wk": "5/10", "item": "주일헌금", "amt": 107000, "names": ["박예은", "김지우", "홍예인", "김수영", "김한빈", "이예승", "홍예주", "박온유", "신민준", "이하윤", "강민아", "이다온", "이지온", "배연희", "박봄", "이윤지", "유세라", "김수현"], "note": "", "idx": 18}, {"date": "2026-05-17", "wk": "5/17", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 19}, {"date": "2026-05-17", "wk": "5/17", "item": "십일조", "amt": 65000, "names": ["이윤지", "박예은", "강민희"], "note": "", "idx": 19}, {"date": "2026-05-17", "wk": "5/17", "item": "주일헌금", "amt": 84000, "names": ["배연희", "강민희", "강민아", "이윤지", "이지온", "이다온", "홍예인", "홍예주", "이예승", "박온유", "박예은", "유세라", "박봄", "김지우"], "note": "", "idx": 19}, {"date": "2026-05-24", "wk": "5/24", "item": "구제/선교", "amt": 4000, "names": [], "note": "무명", "idx": 20}, {"date": "2026-05-24", "wk": "5/24", "item": "주일헌금", "amt": 89000, "names": ["김수현", "이윤지", "이지온", "이예나", "이다온", "이하윤", "강민희", "이예승", "박봄", "박온유", "홍예주", "홍예인", "배연희"], "note": "", "idx": 20}, {"date": "2026-05-31", "wk": "5/31", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 21}, {"date": "2026-05-31", "wk": "5/31", "item": "십일조", "amt": 10000, "names": ["박예은"], "note": "", "idx": 21}, {"date": "2026-05-31", "wk": "5/31", "item": "주일헌금", "amt": 83000, "names": ["박온유", "박봄", "이다온", "이지온", "김수현", "배연희", "홍예주", "홍예인", "박예은"], "note": "", "idx": 21}, {"date": "2026-06-07", "wk": "6/7", "item": "구제/선교", "amt": 15000, "names": [], "note": "무명 2명", "idx": 22}, {"date": "2026-06-07", "wk": "6/7", "item": "십일조", "amt": 16000, "names": ["강민아", "강민희"], "note": "", "idx": 22}, {"date": "2026-06-07", "wk": "6/7", "item": "주일헌금", "amt": 87000, "names": ["강민아", "김수현", "강민희", "이준서", "최유근", "이지온", "박온유", "이다온", "박예은", "배연희", "홍예주", "박봄", "홍예인", "신민준"], "note": "", "idx": 22}, {"date": "2026-06-14", "wk": "6/14", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 23}, {"date": "2026-06-14", "wk": "6/14", "item": "십일조", "amt": 5000, "names": ["박예은"], "note": "", "idx": 23}, {"date": "2026-06-14", "wk": "6/14", "item": "주일헌금", "amt": 113000, "names": ["박온유", "김한빈", "이지온", "이다온", "박봄", "신민준", "홍예인", "배연희", "김수현", "이윤지", "박예은", "김지우", "이예승"], "note": "", "idx": 23}, {"date": "2026-06-21", "wk": "6/21", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명", "idx": 24}, {"date": "2026-06-21", "wk": "6/21", "item": "십일조", "amt": 1000, "names": ["이하윤"], "note": "", "idx": 24}, {"date": "2026-06-21", "wk": "6/21", "item": "주일헌금", "amt": 102000, "names": ["김수영", "강민희", "박예은", "배연희", "홍예주", "홍예인", "이윤지", "박온유", "이지온", "이다온", "강민아", "박봄", "김지우"], "note": "", "idx": 24}, {"date": "2026-06-28", "wk": "6/28", "item": "구제/선교", "amt": 80000, "names": ["박봄", "박예은", "강민아", "강민희"], "note": "+무명 4명", "idx": 25}, {"date": "2026-06-28", "wk": "6/28", "item": "주일헌금", "amt": 92000, "names": ["홍예주", "김한빈", "이다온", "박온유", "이지온", "김수현", "배연희", "홍예인", "유세라", "강민희", "박예은", "이윤지", "강민아"], "note": "", "idx": 25}, {"date": "2026-07-05", "wk": "7/5", "item": "감사헌금", "amt": 75000, "names": ["박예은", "강민아", "강민희", "홍예주", "홍예인", "이윤지"], "note": "맥추 감사", "idx": 26}, {"date": "2026-07-05", "wk": "7/5", "item": "주일헌금", "amt": 113000, "names": ["김주온", "김수현", "이윤지", "박봄", "유세라", "이예승", "배연희", "박온유", "홍예인", "홍예주", "강민아", "강민희", "박예은", "이지온", "이다온", "김지우"], "note": "", "idx": 26}, {"date": "2026-07-12", "wk": "7/12", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 27}, {"date": "2026-07-12", "wk": "7/12", "item": "기타", "amt": 200000, "names": [], "note": "지목헌금 박션", "idx": 27}, {"date": "2026-07-12", "wk": "7/12", "item": "주일헌금", "amt": 75000, "names": ["홍예주", "이다온", "이지온", "박예은", "이준서", "박온유", "홍예인", "배연희", "이윤지", "유세라", "김지우", "강민아"], "note": "", "idx": 27}, {"date": "2026-07-19", "wk": "7/19", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 28}, {"date": "2026-07-19", "wk": "7/19", "item": "기타", "amt": 100000, "names": [], "note": "찬조 강순애 권사", "idx": 28}, {"date": "2026-07-19", "wk": "7/19", "item": "주일헌금", "amt": 112000, "names": ["김한빈", "김수영", "박온유", "이지온", "이다온", "박예은", "홍예주", "홍예인", "이예승", "김수현", "강민아", "이하윤"], "note": "", "idx": 28}, {"date": "2026-07-26", "wk": "7/26", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 29}, {"date": "2026-07-26", "wk": "7/26", "item": "십일조", "amt": 3000, "names": ["박예은"], "note": "", "idx": 29}, {"date": "2026-07-26", "wk": "7/26", "item": "주일헌금", "amt": 91000, "names": ["박예은", "박온유", "이다온", "이지온", "박봄", "김수현", "홍예인", "홍예주", "강민아", "강민희", "김지우"], "note": "", "idx": 29}, {"date": "2026-08-02", "wk": "8/2", "item": "감사헌금", "amt": 20000, "names": ["강민아", "박봄"], "note": "", "idx": 30}, {"date": "2026-08-02", "wk": "8/2", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 30}, {"date": "2026-08-02", "wk": "8/2", "item": "주일헌금", "amt": 126000, "names": ["박온유", "김수영", "박예은", "강민아", "이다온", "이지온", "홍예주", "홍예인", "이예승", "김한빈", "김지우", "이윤지", "강민희", "김주온"], "note": "", "idx": 30}, {"date": "2026-08-09", "wk": "8/9", "item": "감사헌금", "amt": 36000, "names": ["강민희"], "note": "", "idx": 31}, {"date": "2026-08-09", "wk": "8/9", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 31}, {"date": "2026-08-09", "wk": "8/9", "item": "십일조", "amt": 5000, "names": ["강민아"], "note": "", "idx": 31}, {"date": "2026-08-09", "wk": "8/9", "item": "주일헌금", "amt": 74000, "names": ["박온유", "강민아", "박봄", "유세라", "홍예주", "홍예인", "이윤지", "김수현", "신민준"], "note": "", "idx": 31}, {"date": "2026-08-16", "wk": "8/16", "item": "감사헌금", "amt": 5000, "names": ["박예은"], "note": "", "idx": 32}, {"date": "2026-08-16", "wk": "8/16", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 32}, {"date": "2026-08-16", "wk": "8/16", "item": "십일조", "amt": 76000, "names": ["강민아", "강민희", "이하윤", "신민준", "박온유"], "note": "", "idx": 32}, {"date": "2026-08-16", "wk": "8/16", "item": "주일헌금", "amt": 86000, "names": ["신민준", "박온유", "이지온", "이다온", "박예은", "박봄", "유세라", "홍예주", "홍예인", "이예승", "김수현", "이윤지", "강민희", "강민아", "김지우"], "note": "이은규", "idx": 32}, {"date": "2026-08-23", "wk": "8/23", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 33}, {"date": "2026-08-23", "wk": "8/23", "item": "십일조", "amt": 3000, "names": ["이하윤", "신민준"], "note": "", "idx": 33}, {"date": "2026-08-23", "wk": "8/23", "item": "주일헌금", "amt": 84000, "names": ["신민준", "이지온", "이다온", "유세라", "박온유", "홍예인", "이주원", "박예은", "강민아", "이윤지"], "note": "", "idx": 33}, {"date": "2026-08-30", "wk": "8/30", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 34}, {"date": "2026-08-30", "wk": "8/30", "item": "십일조", "amt": 26000, "names": ["박예은", "강민희", "이예나"], "note": "", "idx": 34}, {"date": "2026-08-30", "wk": "8/30", "item": "주일헌금", "amt": 101000, "names": ["강민아", "이다온", "이지온", "이예나", "홍예주", "홍예인", "신민준", "김주온", "박온유", "이윤지", "김지우"], "note": "", "idx": 34}, {"date": "2026-09-06", "wk": "9/6", "item": "감사헌금", "amt": 20000, "names": [], "note": "이윤지(생일감사)", "idx": 35}, {"date": "2026-09-06", "wk": "9/6", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 35}, {"date": "2026-09-06", "wk": "9/6", "item": "십일조", "amt": 17000, "names": ["강민희", "박예은", "박온유"], "note": "", "idx": 35}, {"date": "2026-09-06", "wk": "9/6", "item": "주일헌금", "amt": 86000, "names": ["신민준", "이다온", "이지온", "박예은", "박봄", "박온유", "이윤지", "홍예인", "홍예주", "김지우", "김수현", "강민아", "김주온"], "note": "", "idx": 35}, {"date": "2026-09-13", "wk": "9/13", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 36}, {"date": "2026-09-13", "wk": "9/13", "item": "십일조", "amt": 6000, "names": ["강민아"], "note": "", "idx": 36}, {"date": "2026-09-13", "wk": "9/13", "item": "주일헌금", "amt": 79000, "names": ["유세라", "강민아", "강민희", "이윤지", "김지우", "홍예인", "홍예주", "박예은", "이다온", "이지온", "박온유"], "note": "", "idx": 36}, {"date": "2026-09-20", "wk": "9/20", "item": "감사헌금", "amt": 10000, "names": [], "note": "강민아(생일감사)", "idx": 37}, {"date": "2026-09-20", "wk": "9/20", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 37}, {"date": "2026-09-20", "wk": "9/20", "item": "십일조", "amt": 35000, "names": ["강민아", "강민희", "이하윤"], "note": "", "idx": 37}, {"date": "2026-09-20", "wk": "9/20", "item": "주일헌금", "amt": 89000, "names": ["김지우", "박예은", "김수현", "이윤지", "유세라", "강민아", "홍예인", "이지온", "이다온", "박온유", "홍예주"], "note": "", "idx": 37}, {"date": "2026-09-27", "wk": "9/27", "item": "구제/선교", "amt": 160000, "names": ["유세라", "홍예주", "홍예인", "박예은", "강민아", "강민희"], "note": "", "idx": 38}, {"date": "2026-09-27", "wk": "9/27", "item": "십일조", "amt": 256000, "names": ["박예은", "홍예인", "강민아", "강민희", "홍예주"], "note": "", "idx": 38}, {"date": "2026-09-27", "wk": "9/27", "item": "주일헌금", "amt": 93000, "names": ["박온유", "김수현", "이윤지", "홍예인", "박봄", "유세라", "이지온", "이다온", "김지우", "김주온", "강민희"], "note": "", "idx": 38}, {"date": "2026-10-04", "wk": "10/4", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 39}, {"date": "2026-10-04", "wk": "10/4", "item": "십일조", "amt": 20000, "names": [], "note": "무명 1명", "idx": 39}, {"date": "2026-10-04", "wk": "10/4", "item": "주일헌금", "amt": 99000, "names": ["이윤지", "이지온", "이다온", "박온유", "강민아", "박봄", "이예승", "박예은", "홍예인", "홍예주", "유세라", "강민희", "리암"], "note": "", "idx": 39}, {"date": "2026-10-11", "wk": "10/11", "item": "감사헌금", "amt": 10000, "names": ["박온유"], "note": "", "idx": 40}, {"date": "2026-10-11", "wk": "10/11", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 40}, {"date": "2026-10-11", "wk": "10/11", "item": "십일조", "amt": 8000, "names": ["강민아", "이하윤"], "note": "", "idx": 40}, {"date": "2026-10-11", "wk": "10/11", "item": "주일헌금", "amt": 88000, "names": ["박시우", "김수현", "박예은", "홍예인", "홍예주", "이지온", "박온유", "김주온", "유세라", "김지우", "강민희", "이윤지", "강민아", "이예승", "이준서", "이주원", "반레이첼"], "note": "", "idx": 40}, {"date": "2026-10-18", "wk": "10/18", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 41}, {"date": "2026-10-18", "wk": "10/18", "item": "십일조", "amt": 16000, "names": ["홍예주"], "note": "", "idx": 41}, {"date": "2026-10-18", "wk": "10/18", "item": "주일헌금", "amt": 96000, "names": ["박온유", "이지온", "이다온", "김수현", "박봄", "홍예주", "홍예인", "박예은", "유세라", "김주온", "이윤지", "김지우", "강민아"], "note": "", "idx": 41}, {"date": "2026-10-25", "wk": "10/25", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 42}, {"date": "2026-10-25", "wk": "10/25", "item": "주일헌금", "amt": 113000, "names": ["박온유", "이다온", "이지온", "강민아", "박봄", "홍예주", "홍예인", "김수현", "김주온", "유세라", "박예은", "김지우", "이윤지"], "note": "", "idx": 42}, {"date": "2026-11-01", "wk": "11/1", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 43}, {"date": "2026-11-01", "wk": "11/1", "item": "주일헌금", "amt": 81000, "names": ["김수현", "박예은", "이윤지", "홍예인", "리암", "홍예주", "신민준", "강민아", "박온유", "이지온", "이다온"], "note": "", "idx": 43}, {"date": "2026-11-08", "wk": "11/8", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 44}, {"date": "2026-11-08", "wk": "11/8", "item": "주일헌금", "amt": 66000, "names": ["박온유", "이지온", "이다온", "강민아", "김지우", "강민희", "이윤지", "김수현", "홍예주", "홍예인"], "note": "", "idx": 44}, {"date": "2026-11-15", "wk": "11/15", "item": "주일헌금", "amt": 77000, "names": ["강민아", "김주온", "이하윤", "리암", "일라이", "강민희", "홍예주", "박예은", "김수현", "홍예인", "김지우", "박봄"], "note": "", "idx": 45}, {"date": "2026-11-22", "wk": "11/22", "item": "감사헌금", "amt": 35000, "names": ["유세라", "강민아", "박온유"], "note": "", "idx": 46}, {"date": "2026-11-22", "wk": "11/22", "item": "구제/선교", "amt": 3000, "names": [], "note": "무명 1명", "idx": 46}, {"date": "2026-11-22", "wk": "11/22", "item": "십일조", "amt": 10000, "names": ["신민준"], "note": "", "idx": 46}, {"date": "2026-11-22", "wk": "11/22", "item": "주일헌금", "amt": 70000, "names": ["신민준", "박온유", "이다온", "김한빈", "이지온", "강민아", "이윤지", "홍예인", "김주온"], "note": "", "idx": 46}, {"date": "2026-11-29", "wk": "11/29", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 47}, {"date": "2026-11-29", "wk": "11/29", "item": "십일조", "amt": 20000, "names": ["강민희"], "note": "", "idx": 47}, {"date": "2026-11-29", "wk": "11/29", "item": "주일헌금", "amt": 79000, "names": ["김주온", "강민아", "김지우", "박예은", "홍예인", "이지온", "박봄", "이다온", "홍예주", "박온유", "신민준"], "note": "", "idx": 47}, {"date": "2026-12-06", "wk": "12/6", "item": "구제/선교", "amt": 15000, "names": [], "note": "무명 2명", "idx": 48}, {"date": "2026-12-06", "wk": "12/6", "item": "십일조", "amt": 6000, "names": ["강민아"], "note": "", "idx": 48}, {"date": "2026-12-06", "wk": "12/6", "item": "주일헌금", "amt": 88500, "names": ["신민준", "이지온", "이다온", "박봄", "박온유", "홍예주", "홍예인", "유세라", "김수현", "이윤지", "강민희", "강민아"], "note": "김주온(온라인)", "idx": 48}, {"date": "2026-12-13", "wk": "12/13", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 49}, {"date": "2026-12-13", "wk": "12/13", "item": "십일조", "amt": 1000, "names": ["이하윤"], "note": "", "idx": 49}, {"date": "2026-12-13", "wk": "12/13", "item": "주일헌금", "amt": 89000, "names": ["이다온", "이지온", "박봄", "김지우", "유세라", "이윤지", "홍예주", "박온유", "홍예인", "김수현"], "note": "", "idx": 49}, {"date": "2026-12-20", "wk": "12/20", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 50}, {"date": "2026-12-20", "wk": "12/20", "item": "십일조", "amt": 65000, "names": ["강민희", "신민준"], "note": "", "idx": 50}, {"date": "2026-12-20", "wk": "12/20", "item": "주일헌금", "amt": 54000, "names": ["박온유", "신민준", "이다온", "이지온", "홍예인", "강민희"], "note": "", "idx": 50}, {"date": "2026-12-27", "wk": "12/27", "item": "구제/선교", "amt": 5000, "names": [], "note": "무명 1명", "idx": 51}, {"date": "2026-12-27", "wk": "12/27", "item": "십일조", "amt": 31000, "names": ["박예은", "이다온"], "note": "", "idx": 51}, {"date": "2026-12-27", "wk": "12/27", "item": "주일헌금", "amt": 88000, "names": ["신민준", "박온유", "이다온", "이지온", "강민희", "홍예주", "홍예인", "유세라", "박예은", "강민아"], "note": "", "idx": 51}], "itemOrder": ["주일헌금", "감사헌금", "구제/선교", "기타"]}, "archive": true};
+const cAcc='#4f68ff',cBlue='#0ea5e9',cGreen='#16b364',cAmber='#f59e0b',cRed='#f43f5e',cViolet='#8b5cf6',cTx2='#6b7896',cLine='#eef1f7';
+Chart.defaults.color=cTx2;Chart.defaults.font.family="'Pretendard','Apple SD Gothic Neo',sans-serif";Chart.defaults.font.size=12;
+Chart.defaults.plugins.legend.labels.boxWidth=12;Chart.defaults.plugins.legend.labels.boxHeight=12;Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.animation=false;Chart.defaults.animations=false;
+Object.assign(Chart.defaults.plugins.tooltip,{position:'average',backgroundColor:'rgba(31,40,64,.92)',padding:10,cornerRadius:8,titleFont:{weight:'700'},bodyFont:{size:12.5},displayColors:true,usePointStyle:true,boxPadding:4,animation:false});
+Chart.defaults.hover={mode:'index',intersect:false};
+const won=n=>n.toLocaleString('ko-KR');
+const safeUpdate=ch=>{try{ch.setActiveElements([]);if(ch.tooltip)ch.tooltip.setActiveElements([],{x:0,y:0});}catch(e){}ch.update('none');};
+let cur=D.order.length-1, A=null;
+
+// week selector
+const YEAR=D.year||2026;
+document.getElementById('yrTtl').textContent=YEAR+'년';
+// 연도 이동: 현재 대시보드 ↔ 지난해 보관본(<연도>/)
+(function(){const el=document.getElementById('yrNav'),st='color:var(--accent);font-weight:700;text-decoration:none';
+ const h=D.archive?`<span class="tag a">${YEAR}년 보관본</span> <a style="${st}" href="../">현재 대시보드로 ›</a>`
+   :(D.archives||[]).map(y=>`<a style="${st}" href="${y}/">${y}년 자료 보기 ›</a>`).join(' · ');
+ if(h){el.innerHTML=h;el.style.display='';}})();
+// 'M/D' → {y,m,d, nth: 그 달의 몇 번째 주일}
+const wkInfo=lbl=>{const[m,d]=lbl.split('/').map(Number);
+  return {y:YEAR,m,d,nth:Math.floor((d-1)/7)+1};};
+const fmtDate=lbl=>{const k=wkInfo(lbl);return `${k.y}. ${k.m}. ${k.d}`;};
+const fmtSub =lbl=>{const k=wkInfo(lbl);return `주일 · ${k.y}년 ${k.m}월 ${k.nth}주차`;};
+const fmtOpt =lbl=>{const k=wkInfo(lbl);return `${lbl} (${k.m}월 ${k.nth}주, ${D.order.indexOf(lbl)+1}주차)`;};
+const fmtDay =lbl=>`${lbl} 주일`;
+const sel=document.getElementById('weeksel');
+D.order.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=fmtOpt(w);sel.appendChild(o);});
+sel.value=cur;
+sel.onchange=e=>{cur=+e.target.value;render();};
+document.getElementById('prev').onclick=()=>{if(cur>0){cur--;sel.value=cur;render();}};
+document.getElementById('next').onclick=()=>{if(cur<D.order.length-1){cur++;sel.value=cur;render();}};
+
+// ===== as-of(1월~선택주) 집계 =====
+function asof(){
+ const ws=D.order.slice(0,cur+1), wd=D.weekly_detail;
+ const csum=D.categories.map(()=>0); let offTot=0,chulS=0,jaeS=0;
+ const morder=[],mmap={};
+ ws.forEach(w=>{const x=wd[w];
+  x.oc.forEach((v,i)=>csum[i]+=v); offTot+=x.offering; chulS+=x.chul; jaeS+=x.jae;
+  const mo=w.split('/')[0];
+  if(!mmap[mo]){mmap[mo]={chul:0,jae:0,cnt:0,off:0};morder.push(mo);}
+  mmap[mo].chul+=x.chul;mmap[mo].jae+=x.jae;mmap[mo].cnt++;mmap[mo].off+=x.offering;});
+ const monthly=morder.map(mo=>({month:mo+'월',avg_chul:+(mmap[mo].chul/mmap[mo].cnt).toFixed(1),rate:+(mmap[mo].chul/mmap[mo].jae*100).toFixed(1)}));
+ const monthlyOff=morder.map(mo=>({month:mo+'월',total:mmap[mo].off}));
+ const weekly=ws.map(w=>({label:w,chul:wd[w].chul,jae:wd[w].jae,rate:+(wd[w].chul/wd[w].jae*100).toFixed(1)}));
+ const perfect=[],near=[];
+ /* 준개근: 11/29 주부터 결석 1~3회, 그 이전 주는 1회 */
+ const nearMax=YEAR>2026?3:(D.order.indexOf('11/29')>=0&&cur>=D.order.indexOf('11/29'))?3:1;
+ D.roster.forEach(r=>{ if(cur<r.joinIdx) return; let c=0;
+  for(let i=r.joinIdx;i<=cur;i++){if(wd[D.order[i]].absent.some(a=>a.name===r.name))c++;}
+  if(c===0) perfect.push(r); else if(c<=nearMax) near.push(Object.assign({},r,{cnt:c})); });
+ near.sort((x,y)=>x.cnt-y.cnt);
+ const g2={}; D.grade_order.forEach(g=>g2[g]=[0,0]);
+ ws.forEach(w=>wd[w].grade.forEach(g=>{g2[g.grade][0]+=g.present;g2[g.grade][1]+=g.size;}));
+ const gradeAvg=D.grade_order.map(g=>({grade:g,size:g2[g][1],rate:g2[g][1]?+(g2[g][0]/g2[g][1]*100).toFixed(1):0}));
+ const nf=D.newfriends.filter(n=>n.wk<=cur);
+ const freq={}; ws.forEach(w=>wd[w].absent.forEach(a=>{freq[a.name]=(freq[a.name]||0)+1;}));
+ return {ws,csum,offTot,monthly,monthlyOff,weekly,perfect,near,nearMax,gradeAvg,nf,freq,
+   rate:+(chulS/jaeS*100).toFixed(1),avgChul:+(chulS/ws.length).toFixed(1)};
+}
+
+// ===== KPI =====
+function countUp(el,to,dec,ms){
+ const from=0,t0=performance.now();
+ const step=now=>{let p=Math.min(1,(now-t0)/ms);p=1-Math.pow(1-p,3);
+   el.textContent=(from+(to-from)*p).toFixed(dec);
+   if(p<1)requestAnimationFrame(step);else el.textContent=to.toFixed(dec);};
+ requestAnimationFrame(step);
+}
+// 증감 부제: 증가=파랑(▲), 감소=적색(▼), 동일=회색
+function deltaSub(diff,unit,fixed){
+ if(diff===0) return '<span class="mut">지난주와 동일</span>';
+ const up=diff>0, a=Math.abs(diff);
+ const num=fixed!=null?a.toFixed(fixed):won(a);
+ return `<span style="color:${up?'var(--accent)':'var(--red)'};font-weight:700">${up?'▲':'▼'} ${num}${unit}</span> <span class="mut" style="font-size:11px">지난주 대비</span>`;
+}
+function renderKPI(){
+ const w=D.order[cur],wd=D.weekly_detail[w];
+ const prevW=cur>0?D.order[cur-1]:null, pwd=prevW?D.weekly_detail[prevW]:null;
+ // 이번 주 학생 출석 인원
+ const chulNow=wd.chul, chulPrev=pwd?pwd.chul:null;
+ // 이번 주 헌금(지목 제외) = 그 주 offering
+ const offNow=wd.offering, offPrev=pwd?pwd.offering:null;
+ const cards=[
+  {t:'재적 (학생) · 선택주',n:wd.jae,d:0,u:'명',s:'교사 '+wd.tea+'명'},
+  {t:'이번 주 출석',n:chulNow,d:0,u:'명',s:chulPrev==null?fmtDay(w)+' · 새친구 포함':deltaSub(chulNow-chulPrev,'명',0)},
+  {t:'출석률 · 선택주',n:wd.rate,d:1,u:'%',s:'평균 출석 '+A.avgChul.toFixed(1)+'명 · '+A.rate.toFixed(1)+'%'},
+  {t:'완전개근 · 누적',n:A.perfect.filter(p=>!p.joinIdx).length,d:0,u:'명',s:'1월~'+w+' 결석 0회'},
+  {t:'새친구 · 누적',n:A.nf.length,d:0,u:'명',s:'1월~'+w},
+  {t:'헌금 · 누적',n:Math.round(A.offTot/10000),d:0,u:'만원',s:'이번 주 '+won(offNow)+'원'},
+ ];
+ const box=document.getElementById('kpis');
+ box.innerHTML=cards.map((c,i)=>
+  `<div class="card kpi kpi-anim" style="animation-delay:${i*120}ms">
+     <div class="t">${c.t}</div>
+     <div class="v"><span class="num" data-to="${c.n}" data-dec="${c.d}">0</span><small> ${c.u}</small></div>
+     <div class="s">${c.s}</div></div>`).join('');
+ box.querySelectorAll('.num').forEach((el,i)=>{
+   const to=+el.dataset.to, dec=+el.dataset.dec;
+   setTimeout(()=>countUp(el,to,dec,1400), 220+i*120);
+ });
+ setTimeout(()=>box.querySelectorAll('.kpi').forEach(k=>k.classList.remove('kpi-anim')),1700);
+}
+
+// ===== charts =====
+let attCh,grCh,offCh,offM,attMode='week',grMode='avg',grArr=[];
+const OFFPAL=[cAcc,cViolet,cBlue,cGreen,cAmber,cRed];
+function drawAtt(mode){
+ attMode=mode;
+ const dd=mode==='month'
+   ?{labels:A.monthly.map(m=>m.month),bars:A.monthly.map(m=>m.avg_chul),line:A.monthly.map(m=>m.rate),blabel:'평균 출석'}
+   :{labels:A.weekly.map(m=>m.label),bars:A.weekly.map(m=>m.chul),line:A.weekly.map(m=>m.rate),blabel:'출석'};
+ if(attCh){
+   attCh.data.labels=dd.labels;
+   attCh.data.datasets[0].label=dd.blabel; attCh.data.datasets[0].data=dd.bars;
+   attCh.data.datasets[1].data=dd.line;
+   safeUpdate(attCh); return;
+ }
+ attCh=new Chart(document.getElementById('attChart'),{data:{labels:dd.labels,datasets:[
+   {type:'bar',label:dd.blabel,data:dd.bars,backgroundColor:'rgba(79,104,255,.5)',hoverBackgroundColor:cAcc,borderRadius:6,maxBarThickness:46,yAxisID:'y',order:2},
+   {type:'line',label:'출석률(%)',data:dd.line,borderColor:cBlue,backgroundColor:'rgba(14,165,233,.12)',fill:true,tension:.35,yAxisID:'y1',pointRadius:3,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:cBlue,pointBorderWidth:2,borderWidth:2.5,order:1}
+ ]},options:{maintainAspectRatio:false,animation:{duration:1700,easing:'easeOutQuart'},interaction:{mode:'index',intersect:false},
+   onHover:(e,el)=>{if(e.native&&e.native.target)e.native.target.style.cursor=(attMode==='week'&&el.length)?'pointer':'default';},
+   plugins:{legend:{position:'top'},tooltip:{callbacks:{afterBody:()=>attMode==='week'?'▶ 클릭하면 그 주까지 누적으로 이동':''}}},
+   scales:{y:{beginAtZero:true,grid:{color:cLine},title:{display:true,text:'명'}},
+     y1:{position:'right',min:0,max:100,grid:{drawOnChartArea:false},title:{display:true,text:'%'}},
+     x:{grid:{display:false}}}}});
+ attCh.canvas.addEventListener('click',ev=>{
+   if(attMode!=='week'||!attCh||!attCh.scales||!attCh.scales.x)return;
+   const rect=attCh.canvas.getBoundingClientRect();
+   const idx=Math.round(attCh.scales.x.getValueForPixel(ev.clientX-rect.left));
+   if(idx>=0&&idx<D.order.length&&idx!==cur){const j=idx;setTimeout(()=>{cur=j;sel.value=cur;render();},0);}
+ });
+}
+function drawGr(mode){
+ grMode=mode;
+ const arr=((mode==='week'?D.weekly_detail[D.order[cur]].grade:A.gradeAvg).filter(g=>g.size===undefined||g.size>0)).filter(g=>g.grade!=='새친구'); grArr=arr;
+ const labels=arr.map(g=>g.grade),rates=arr.map(g=>g.rate);
+ const cols=rates.map(r=>r>=80?cGreen:r>=65?cAmber:cRed);
+ const lbl=mode==='week'?fmtDay(D.order[cur])+' 출석률(%)':'누적 평균 출석률(%)';
+ if(grCh){
+   grCh.data.labels=labels;
+   grCh.data.datasets[0].label=lbl; grCh.data.datasets[0].data=rates;
+   grCh.data.datasets[0].backgroundColor=cols.map(c=>c+'d9'); grCh.data.datasets[0].hoverBackgroundColor=cols;
+   safeUpdate(grCh); return;
+ }
+ grCh=new Chart(document.getElementById('grChart'),{type:'bar',data:{labels,datasets:[
+   {label:lbl,data:rates,backgroundColor:cols.map(c=>c+'d9'),hoverBackgroundColor:cols,borderRadius:8,maxBarThickness:66}]},
+   options:{maintainAspectRatio:false,animation:{duration:1500,easing:'easeOutQuart'},plugins:{legend:{display:false},
+     tooltip:{callbacks:{afterLabel:ctx=>{if(grMode!=='week')return'';const g=grArr[ctx.dataIndex];return g?`출석 ${g.present}/${g.size}명`:'';}}}},
+   scales:{y:{beginAtZero:true,max:100,grid:{color:cLine},title:{display:true,text:'%'}},x:{grid:{display:false}}}}});
+}
+function drawOff(){
+ const EXC=D.excludeCats||[];
+ const ORDER=['십일조','주일헌금','감사헌금','특별헌금','선교헌금','지목헌금'];
+ const _colorOf={}; D.categories.forEach((c,i)=>_colorOf[c]=OFFPAL[i%OFFPAL.length]);
+ const _amtOf={}; D.categories.forEach((c,i)=>_amtOf[c]=A.csum[i]);
+ const by=ORDER.filter(c=>D.categories.includes(c)&&!EXC.includes(c))
+   .map(c=>({cat:c,amt:_amtOf[c],color:_colorOf[c]}));
+ const bc=by.filter(c=>c.amt>0);
+ if(offCh){
+   offCh.data.labels=bc.map(c=>c.cat); offCh.data.datasets[0].data=bc.map(c=>c.amt);
+   offCh.data.datasets[0].backgroundColor=bc.map(c=>c.color); safeUpdate(offCh);
+ }else{
+   offCh=new Chart(document.getElementById('offChart'),{type:'doughnut',data:{labels:bc.map(c=>c.cat),
+     datasets:[{data:bc.map(c=>c.amt),backgroundColor:bc.map(c=>c.color),borderColor:'#fff',borderWidth:3,hoverOffset:10}]},
+     options:{maintainAspectRatio:false,cutout:'60%',animation:{duration:1700,animateRotate:true,animateScale:true,easing:'easeOutQuart'},plugins:{legend:{position:'right',labels:{padding:8,font:{size:11}}},
+       tooltip:{callbacks:{label:ctx=>ctx.label+' '+won(ctx.raw)+'원'}}}}});
+ }
+ document.getElementById('offList').innerHTML=by.filter(c=>c.amt>0).map(c=>
+   `<div class="off-row"><span>${c.cat}</span><b>${won(c.amt)}<span class="mut"> 원</span></b></div>`).join('')
+   +`<div class="off-row" style="border:0"><span style="font-weight:800">합계</span><b style="color:${cAmber}">${won(A.offTot)} 원</b></div>`;
+ if(offM){
+   offM.data.labels=A.monthlyOff.map(m=>m.month); offM.data.datasets[0].data=A.monthlyOff.map(m=>m.total); safeUpdate(offM);
+ }else{
+   offM=new Chart(document.getElementById('offMonth'),{type:'bar',data:{labels:A.monthlyOff.map(m=>m.month),
+     datasets:[{label:'월별 헌금(원)',data:A.monthlyOff.map(m=>m.total),backgroundColor:'rgba(245,158,11,.5)',hoverBackgroundColor:cAmber,borderRadius:6,maxBarThickness:40}]},
+     options:{maintainAspectRatio:false,animation:{duration:1500,easing:'easeOutQuart'},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>won(c.raw)+'원'}}},
+       scales:{y:{beginAtZero:true,grid:{color:cLine},ticks:{callback:v=>v/10000+'만'}},x:{grid:{display:false}}}}});
+ }
+}
+
+// ===== lists =====
+function renderLists(){
+ const w=D.order[cur],wd=D.weekly_detail[w];
+ document.getElementById('absWk').textContent='· '+fmtDay(w);
+ // 구분 기준: 연속 결석 1~4주=결석, 5주 이상=장기결석 (선택주 기준)
+ const streakOf=n=>{let c=0;for(let i=cur;i>=0;i--){if(D.weekly_detail[D.order[i]].absent.some(a=>a.name===n))c++;else return c;}return c+((D.carry||{})[n]||0);};
+ const isLong=n=>streakOf(n)>=5;
+ const chr=wd.absent.filter(a=>isLong(a.name)).length;
+ document.getElementById('absCnt').textContent='결석 '+wd.absent.length+'명 (장기 '+chr+')';
+ document.getElementById('absBody').innerHTML=wd.absent.length?wd.absent.map(a=>{
+    const lng=isLong(a.name);
+    return `<tr><td style="font-weight:700">${a.name}</td><td>${a.grade}</td>
+    <td>${lng?'<span class="tag r">장기결석</span>':'<span class="tag a">결석</span>'}</td>
+    <td><b style="font-weight:700">${streakOf(a.name)}</b><span class="mut"> 주 연속</span></td>
+    <td><b style="font-weight:700">${A.freq[a.name]||0}</b><span class="mut"> 회</span></td></tr>`;}).join('')
+   :'<tr><td colspan="5" class="mut" style="text-align:center;padding:18px">결석자 없음 🎉</td></tr>';
+ // 개근자
+ const nonNew=A.perfect.filter(p=>!p.joinIdx),news=A.perfect.filter(p=>p.joinIdx);
+ document.getElementById('perfCnt').textContent='완전개근 '+nonNew.length+'명';
+ document.getElementById('perfWrap').innerHTML=nonNew.map(p=>
+   `<span class="chip">${p.name}<span class="gr">${p.grade}</span></span>`).join('')
+   +(news.length?`<div style="margin-top:6px">${news.map(p=>`<span class="chip" style="border-color:var(--violet)">${p.name}<span class="gr">${p.grade}·신규</span></span>`).join('')}</div>`:'');
+ document.getElementById('nearWrap').innerHTML=A.near.length?('<b class="mut">준개근('+(A.nearMax>1?'1~'+A.nearMax+'회':'1회')+' 결석):</b> '+A.near.map(n=>n.name+'('+n.grade+(A.nearMax>1?'·'+n.cnt+'회':'')+')').join(', ')):'';
+ // 새친구
+ document.getElementById('nfCnt').textContent='누적 '+A.nf.length+'명';
+ document.getElementById('nfBody').innerHTML=A.nf.length?A.nf.map(n=>
+   `<tr><td style="font-weight:700">${n.name}</td><td>${n.grade}</td><td class="mut">${n.date}</td><td class="mut">${n.note}</td></tr>`).join('')
+   :'<tr><td colspan="4" class="mut" style="text-align:center;padding:14px">해당 시점까지 새친구 없음</td></tr>';
+ document.getElementById('offTot').textContent='금주 '+won((D.weekly_detail[D.order[cur]]||{}).offering||0)+'원';
+}
+
+// ===== master render =====
+function render(){
+ A=asof();
+ const w=D.order[cur];
+ document.getElementById('wkDate').textContent=fmtDate(w);
+ document.getElementById('wkSub').textContent=fmtSub(w);
+ document.getElementById('genlab').textContent='· 기준 '+fmtDate(w)+' 주일 (1월~'+w+' 누적) · 자료 '+D.generated;
+ renderKPI();
+ try{drawAtt(document.querySelector('#attToggle .on').dataset.m);}catch(err){console.warn('attChart',err);}
+ try{drawGr(document.querySelector('#grToggle .on').dataset.m);}catch(err){console.warn('grChart',err);}
+ try{drawOff();}catch(err){console.warn('offChart',err);}
+function renderOfferList(){
+ const cur_wk=D.order[cur], OL=(D.offerList&&D.offerList.rows)||[];
+ const inRange=OL.filter(r=>r.idx>=0&&r.idx<=cur);
+ const thisWk=inRange.filter(r=>r.idx===cur);
+ const io=(D.offerList&&D.offerList.itemOrder)||[];
+ const ord=r=>{const i=io.indexOf(r.item);return i<0?99:i;};
+ thisWk.sort((a,b)=>ord(a)-ord(b));
+ // 누적 참여 횟수
+ const cnt={}, bycat={};
+ inRange.forEach(r=>r.names.forEach(n=>{cnt[n]=(cnt[n]||0)+1;(bycat[n]=bycat[n]||{})[r.item]=((bycat[n]||{})[r.item]||0)+1;}));
+ const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'));
+ document.getElementById('olWk').textContent='· 1월~'+cur_wk+' 누적';
+ const wkGivers=new Set(); thisWk.forEach(r=>r.names.forEach(n=>wkGivers.add(n)));
+ document.getElementById('olCnt').textContent=inRange.length
+   ? '참여 '+wkGivers.size+'명 · '+(cur+1)+'주차' : '기록 없음';
+ const box=document.getElementById('olBody');
+ if(!inRange.length){
+   box.innerHTML='<div class="ol-empty">해당 기간의 헌금명단 기록이 없습니다'+(YEAR===2026?'<br><span style="font-size:11.5px">(「헌금명단」 탭은 7월부터 기록 시작)</span>':'')+'</div>';
+   return;
+ }
+ const chips=(names,hotMap)=>names.map(n=>{
+   const c=hotMap?hotMap[n]:0, hot=c>=3;
+   return `<span class="chip${hot?' hot':''}">${n}${c?`<span class="gr">${c}회</span>`:''}</span>`;}).join('');
+ // 고정 4개 카드: [데이터 항목키, 표시명]. 선교헌금 = 헌금명단의 '구제/선교' 매핑
+ const FIX=[['주일헌금','주일헌금'],['십일조','십일조'],['감사헌금','감사헌금'],['구제/선교','선교헌금']];
+ const findRow=key=>thisWk.find(r=>r.item===key);
+ const fixCard=(key,label)=>{
+   const r=findRow(key);
+   const amt=r?won(r.amt)+'<span class="mut"> 원'+(r.names.length?' · '+r.names.length+'명':'')+'</span>':'<span class="mut">—</span>';
+   const body=r&&r.names.length
+       ? `<div style="margin-top:8px">${chips([...r.names].sort((a,b)=>a.localeCompare(b,'ko')))}</div>`
+       : `<div class="ol-note">${r?(r.note||'참여 명단 없음'):'해당 없음'}</div>`;
+   const extraNote=(r&&r.names.length&&r.note)?`<div class="ol-note">${r.note}</div>`:'';
+   return `<div class="ol-row"><div class="ol-h"><b>${label}</b><span class="ol-amt">${amt}</span></div>${body}${extraNote}</div>`;
+ };
+ // 기타(지목·찬조): 그 주에 있을 때만 표시
+ const etc=thisWk.filter(r=>r.item==='기타');
+ const etcHtml=etc.map(r=>`<div class="ol-row"><div class="ol-h"><b>기타</b><span class="ol-amt">${won(r.amt)}<span class="mut"> 원</span></span></div>${r.note?`<div class="ol-note">${r.note}</div>`:''}</div>`).join('');
+ let html='<div class="ol-sub">선택주 내역 · '+fmtDay(cur_wk)+'</div>';
+ html+=fixCard('주일헌금','주일헌금');
+ html+=`<div class="ol-grid3">${['십일조','감사헌금','구제/선교'].map(k=>fixCard(k,k==='구제/선교'?'선교헌금':k)).join('')}</div>`;
+ if(etc.length) html+=etcHtml;
+ html+='<div class="ol-sub" style="padding-top:12px;border-top:1px solid var(--line);margin-top:10px">누적 참여 횟수 · 1월~'+cur_wk+'</div>';
+ html+='<div class="pill-bar" id="olPills"></div><div class="pc-hint" id="olHint"></div><div id="olRank"></div>';
+ box.innerHTML=html;
+ OL_STATE={cnt:cnt,bycat:bycat,wk:cur_wk,anon:inRange.filter(r=>r.item==='구제/선교'&&!r.names.length).length};
+ renderOfferRank();
+}
+
+// 누적 참여 횟수 — 헌금 종류별 알약 탭(전체가 기본) · 선택 종류 참여자만 횟수 내림차순
+const OL_CATS=[['all','전체',''],['십일조','십일조','c-t'],['주일헌금','주일헌금',''],['감사헌금','감사헌금','c-h'],['구제/선교','선교헌금','c-m']];
+const OL_SHORT={'십일조':'십','주일헌금':'주','감사헌금':'감','구제/선교':'선'};
+let olCat='all', OL_STATE=null;
+function renderOfferRank(){
+ if(!OL_STATE) return;
+ const S=OL_STATE, pillBox=document.getElementById('olPills'), rankBox=document.getElementById('olRank');
+ if(!pillBox||!rankBox) return;
+ const cntOf=(n,k)=> k==='all' ? (S.cnt[n]||0) : ((S.bycat[n]||{})[k]||0);
+ const listOf=k=>Object.keys(S.cnt).filter(n=>cntOf(n,k)>0)
+    .sort((a,b)=>cntOf(b,k)-cntOf(a,k)||a.localeCompare(b,'ko'));
+ pillBox.innerHTML=OL_CATS.map(([k,label,cls])=>
+   `<button class="pill${k===olCat?' on':''}${cls?' '+cls:''}" data-k="${k}">${label}<span class="n">${listOf(k).length}</span></button>`).join('');
+ const label=(OL_CATS.find(c=>c[0]===olCat)||[])[1];
+ const hint=document.getElementById('olHint');
+ if(hint) hint.textContent = olCat==='all'
+   ? '전체 종류를 합산한 참여 횟수입니다 · 횟수 많은 순'
+   : (olCat==='구제/선교'
+      ? '선교헌금 '+S.anon+'개 주차는 「무명·N명」으로만 기록돼 이름 집계에서 빠집니다 · 횟수 많은 순'
+      : label+'에 이름이 기록된 참여자만 표시됩니다 · 횟수 많은 순');
+ const arr=listOf(olCat);
+ rankBox.innerHTML = arr.length
+   ? '<div class="pc-grid">'+arr.map((n,i)=>{
+       const b=S.bycat[n]||{};
+       const parts=['십일조','주일헌금','감사헌금','구제/선교'].filter(k=>b[k])
+         .map(k=> k===olCat ? `<em>${OL_SHORT[k]}${b[k]}</em>` : OL_SHORT[k]+b[k]).join(' · ');
+       return `<div class="pc${i<5?' top':''}"><div class="pc-t">`
+            +`<span class="pc-n"><span class="pc-rk">${i+1}</span>${n}</span>`
+            +`<span class="pc-c">${cntOf(n,olCat)}회</span></div>`
+            +`<div class="pc-b">${parts||'—'}</div></div>`;}).join('')+'</div>'
+   : '<div class="ol-empty">해당 종류에 이름이 기록된 참여자가 없습니다</div>';
+}
+document.addEventListener('click',function(e){
+ const b=e.target.closest&&e.target.closest('#olPills .pill'); if(!b) return;
+ olCat=b.dataset.k; try{renderOfferRank();}catch(err){console.warn('offerRank',err);}
+});
+
+let sgChart=null;
+function renderSingeup(){
+ const SG=D.singeup||{}, R=D.roster||[];
+ const box=document.getElementById('sgBody');
+ if(!box) return;
+ if(!R.length){ box.innerHTML='<div class="ol-empty">명부 데이터가 없습니다</div>'; return; }
+ const GO=(D.grade_order||['중1','중2','중3','고1','고2','고3']).filter(function(g){return g!=='새친구';});
+ const KEY=['입교','세례','유아세례','학습','없음','미작성'];
+ const COL={'입교':'#4f68ff','세례':'#8b5cf6','유아세례':'#0ea5e9','학습':'#16b364','없음':'#95a0b8','미작성':'#f43f5e'};
+ const CLS={'입교':'ip','세례':'se','유아세례':'ya','학습':'hs','없음':'nn','미작성':'ms'};
+ const val=function(n){ return SG[n]||'미작성'; };
+ const total=R.length;
+ const cnt={}, names={};
+ KEY.forEach(function(k){ cnt[k]=0; names[k]=[]; });
+ R.forEach(function(p){ const v=val(p.name); if(cnt[v]===undefined){cnt[v]=0;names[v]=[];} cnt[v]++; names[v].push(p); });
+ const gi=function(g){ const i=GO.indexOf(g); return i<0?99:i; };
+ KEY.forEach(function(k){ names[k].sort(function(a,b){ return gi(a.grade)-gi(b.grade)||a.name.localeCompare(b.name,'ko'); }); });
+ const pct=function(n){ return total?(n/total*100):0; };
+ const ip=cnt['입교'], se=cnt['세례'], grp=ip+se;
+ const sacr=grp+cnt['유아세례']+cnt['학습'];
+
+ document.getElementById('sgWk').textContent='· 재적 '+total+'명 기준'
+   +((D.singeupMeta&&D.singeupMeta.updated)?' · '+D.singeupMeta.updated+' 갱신':'');
+ const cEl=document.getElementById('sgCnt');
+ cEl.textContent = cnt['미작성'] ? '입회원서 미작성 '+cnt['미작성']+'명' : '입회원서 전원 작성';
+ cEl.className = cnt['미작성'] ? 'tag r' : 'tag g';
+
+ const stat=function(label,color,n,sub){
+   return '<div class="sg-s"><div class="t"><i class="dot" style="background:'+color+'"></i>'+label+'</div>'
+     +'<div class="v">'+n+'<small>명'+(n?' · '+pct(n).toFixed(1)+'%':'')+'</small></div>'
+     +'<div class="sub">'+(sub||'&nbsp;')+'</div></div>'; };
+ const seg=function(k){ return cnt[k]?'<i style="background:'+COL[k]+';width:'+pct(cnt[k])+'%"></i>':''; };
+ const EDU=(D.singeuEdu&&D.singeuEdu.members)?D.singeuEdu.members:[];
+ const eduOf={}; EDU.forEach(function(m){ eduOf[m.name]=m.target; });
+ const chips=function(arr){ return arr.map(function(p){
+   return '<span class="chip '+CLS[val(p.name)]+'">'+p.name+'<span class="gr">'+p.grade+'</span>'
+     +(eduOf[p.name]?'<span class="edu-pill">교육중</span>':'')+'</span>'; }).join(''); };
+ const eduChips=function(arr){ return arr.map(function(m){
+   const p=R.filter(function(x){return x.name===m.name;})[0];
+   return '<span class="chip '+(m.target==='학습'?'hs':'ip')+'">'+m.name
+     +'<span class="gr">'+((p&&p.grade)||'')+'</span></span>'; }).join(''); };
+ const dot=function(c){ return '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+c+';margin-right:6px"></span>'; };
+
+ let eduH='';
+ if(EDU.length){
+   const E=D.singeuEdu||{}, WKS=E.weeks||8, DAY=86400000;
+   const dt=function(v){ return v?new Date(v+'T00:00:00'):null; };
+   const md=function(v){ const d=dt(v); return d?((d.getMonth()+1)+'/'+d.getDate()):''; };
+   const dw=function(v){ const d=dt(v); return d?'일월화수목금토'.charAt(d.getDay()):''; };
+   const now=new Date(), d0=dt(E.start), d1=dt(E.end);
+   let st='', pct2=0;
+   if(d0&&now<d0){ st='개강 D-'+Math.ceil((d0-now)/DAY)+' · 0/'+WKS+'주'; pct2=0; }
+   else if(d1&&now>d1){ st='교육 종료 · '+WKS+'/'+WKS+'주'; pct2=100; }
+   else if(d0){ let n=Math.floor((now-d0)/(7*DAY))+1; if(n<1)n=1; if(n>WKS)n=WKS;
+                st=n+'/'+WKS+'주 진행'; pct2=n/WKS*100; }
+   const hs2=EDU.filter(function(m){return m.target==='학습';});
+   const ip2=EDU.filter(function(m){return m.target!=='학습';});
+   const grp2=function(list,lbl,cls){ return list.length?('<div><div class="gl '+cls+'">'+lbl+' '+list.length+'명</div>'+eduChips(list)+'</div>'):''; };
+   eduH='<div class="sg-edu"><div class="hd">'
+     +'<div class="t"><span class="ic"></span>'+(E.term?E.term+' ':'')+'신급 교육 진행 · '+EDU.length+'명</div>'
+     +'<div class="st">'+st+'</div></div>'
+     +'<div class="pbar"><i style="width:'+pct2.toFixed(0)+'%"></i></div>'
+     +'<div class="meta"><span><b>교육</b> '+md(E.start)+'~'+md(E.end)+' ('+WKS+'주)</span>'
+     +(E.exam?'<span><b>문답</b> '+md(E.exam)+' ('+dw(E.exam)+')</span>':'')
+     +(E.rite?'<span><b>성례식</b> '+md(E.rite)+' ('+dw(E.rite)+')</span>':'')
+     +'</div><div class="grps">'+grp2(hs2,'학습','hs')+grp2(ip2,'입교','ip')+'</div></div>';
+ }
+
+ let h=eduH+'<div class="sg-top"><div class="sg-donut"><canvas id="sgDonut"></canvas>'
+  +'<div class="sg-center"><div class="n">'+total+'</div><div class="l">재적 인원</div></div></div><div>'
+  +'<div class="sg-stat">'
+  + stat('입교/세례','#4f68ff',grp, grp?('입교 '+ip+' · 세례 '+se):'')
+  + stat('유아세례','#0ea5e9',cnt['유아세례'],'')
+  + stat('학습','#16b364',cnt['학습'],cnt['학습']?'':'해당자 없음')
+  + stat('없음','#95a0b8',cnt['없음'],'')
+  + stat('미작성','#f43f5e',cnt['미작성'],cnt['미작성']?'원서 미제출':'')
+  +'</div><div class="sg-bar">'+KEY.map(seg).join('')+'</div><div class="sg-legend">'
+  + KEY.map(function(k){ return '<span><i style="background:'+COL[k]+'"></i>'+k+' '+cnt[k]+'</span>'; }).join('')
+  +'</div><div style="font-size:12px;color:var(--tx2);font-weight:650;margin-top:12px">'
+  +'성례 참여 <b style="color:var(--tx)">'+sacr+'명 · '+pct(sacr).toFixed(1)+'%</b> · 미참여(없음) <b style="color:var(--tx)">'+cnt['없음']+'명 · '+pct(cnt['없음']).toFixed(1)+'%</b>'
+  +'</div></div></div>';
+
+ let left='<div class="ol-sub">신급별 명단</div>';
+ left+='<div class="ol-row"><div class="ol-h"><b>'+dot(COL['입교'])+'입교/세례</b>'
+   +'<span class="sg-sub-lg"><span style="color:#4f68ff">■ 입교 '+ip+'</span><span style="color:#8b5cf6">■ 세례 '+se+'</span>'
+   +'<span class="ol-amt">'+grp+'<span class="mut"> 명</span></span></span></div>'
+   +(grp?('<div style="margin-top:8px">'+chips(names['입교'].concat(names['세례']))+'</div>'):'<div class="ol-note">해당자 없음</div>')
+   +'</div>';
+ [['유아세례','입교 대상자'],['학습','세례 대상자'],['없음','학습·세례 대상']].forEach(function(pair){
+   const k=pair[0], note=pair[1];
+   left+='<div class="ol-row"><div class="ol-h"><b>'+dot(COL[k])+k+'</b>'
+     +'<span class="ol-amt">'+cnt[k]+'<span class="mut"> 명</span></span></div>'
+     +(cnt[k]?('<div style="margin-top:8px">'+chips(names[k])+'</div><div class="ol-note">'+note+'</div>')
+             :'<div class="ol-note">현재 해당자 없음</div>')
+     +'</div>';
+ });
+
+ const rowFor=function(list){
+   const c={}; KEY.forEach(function(k){c[k]=0;});
+   list.forEach(function(p){ c[val(p.name)]++; });
+   const t=list.length, s=c['입교']+c['세례']+c['유아세례']+c['학습'];
+   return {g:c['입교']+c['세례'],y:c['유아세례'],h:c['학습'],n:c['없음'],m:c['미작성'],t:t,r:t?(s/t*100):0}; };
+ const cell=function(n){ return n?('<td>'+n+'</td>'):'<td class="z">0</td>'; };
+ let right='<div class="ol-sub">학년별 분포</div><table class="sg-table"><thead><tr><th>학년</th><th>입교/세례</th><th>유아세례</th><th>학습</th><th>없음</th><th>미작성</th><th>재적</th><th>성례율</th></tr></thead><tbody>';
+ GO.forEach(function(g){
+   const r=rowFor(R.filter(function(p){return p.grade===g;}));
+   if(!r.t) return;
+   right+='<tr><td>'+g+'</td>'+cell(r.g)+cell(r.y)+cell(r.h)+cell(r.n)+cell(r.m)+'<td>'+r.t+'</td><td>'+r.r.toFixed(1)+'%</td></tr>';
+ });
+ const ra=rowFor(R);
+ right+='<tr><td>계</td><td>'+ra.g+'</td><td>'+ra.y+'</td><td>'+ra.h+'</td><td>'+ra.n+'</td><td>'+ra.m+'</td><td>'+ra.t+'</td><td>'+ra.r.toFixed(1)+'%</td></tr></tbody></table>';
+ if(cnt['미작성']){
+   right+='<div class="sg-warn"><div class="h">⚠ 입회원서 미작성 '+cnt['미작성']+'명</div>'
+     +'<div style="margin-top:8px">'+chips(names['미작성'])+'</div>'
+     +'<div class="ol-note">재적명부에는 있으나 입회원서 제출 기록 없음 · 작성 안내 필요</div></div>';
+ }
+ h+='<div class="sg-cols"><div>'+left+'</div><div>'+right+'</div></div>';
+ box.innerHTML=h;
+
+ const cv=document.getElementById('sgDonut');
+ if(cv&&window.Chart){
+   if(sgChart){ sgChart.destroy(); sgChart=null; }
+   sgChart=new Chart(cv,{type:'doughnut',
+    data:{labels:KEY,datasets:[{data:KEY.map(function(k){return cnt[k];}),backgroundColor:KEY.map(function(k){return COL[k];}),
+      borderColor:'#fff',borderWidth:3,hoverOffset:6}]},
+    options:{cutout:'68%',responsive:true,maintainAspectRatio:false,animation:false,
+     plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:function(c){ return ' '+c.label+' '+c.raw+'명 ('+(total?(c.raw/total*100).toFixed(1):0)+'%)'; }}}}}});
+ }
+}
+
+ renderLists(); renderOfferList(); try{renderSingeup();}catch(err){console.warn("singeup",err);}
+ document.getElementById('foot').innerHTML=
+  '데이터 출처: <a href="https://docs.google.com/spreadsheets/d/1rXRzno9pE_PYXHR6KX5Hm4FGtrPVVoRUJouxkNmhD5k">주간 사역보고서</a>(출결·헌금) · '
+  +'<a href="https://docs.google.com/spreadsheets/d/1-moFQc8npkYh3ARL4SIpIB-Yft60d9srv7YBrmWpXXo">온라인 출석부</a>(결석·명부·새친구) · 중고등부만 집계.<br>'
+  +'주차 셀렉터 = <b>기준 시점(as-of)</b>: 선택한 주를 마감으로 1월부터 그 주까지 누적 집계합니다. '
+  +'재적·교사는 선택주 시점, 결석자 명단은 선택주 당주. 출석률=학생 기준(새친구 포함) · 완전개근=해당 구간 결석 0회(신규 편입자 별도) · 헌금=이월금 제외 · 학년별·결석은 현 재적 '+D.roster.length+'명 기준. '
+  +'정적 스냅샷(주간 자동 갱신).';
+}
+
+// toggles
+document.querySelectorAll('#attToggle button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#attToggle button').forEach(x=>x.classList.remove('on'));b.classList.add('on');drawAtt(b.dataset.m);});
+document.querySelectorAll('#grToggle button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#grToggle button').forEach(x=>x.classList.remove('on'));b.classList.add('on');drawGr(b.dataset.m);});
+
+// ===== 진입 / 스크롤 등장 애니메이션 =====
+function setupMotion(){
+ const hdr=document.querySelector('header'); if(hdr)hdr.classList.add('head-anim');
+ const cards=Array.from(document.querySelectorAll('.wrap > .grid > .card'));
+ const kpiBox=document.getElementById('kpis');
+ const targets=cards.filter(c=>!kpiBox.contains(c));
+ targets.forEach(c=>c.classList.add('rv'));
+ const replayCharts=el=>{try{el.querySelectorAll('canvas').forEach(cv=>{
+     const ch=(window.Chart&&Chart.getChart)?Chart.getChart(cv):null;
+     if(ch&&(!ch.getActiveElements||ch.getActiveElements().length===0)){ch.reset();ch.update();}
+   });}catch(e){}};
+ const reveal=el=>{el.classList.add('in'); setTimeout(()=>replayCharts(el),120);
+   setTimeout(()=>{el.classList.remove('rv','in');el.style.opacity='';},1300);};
+ if(!('IntersectionObserver' in window)){targets.forEach(reveal);return;}
+ const io=new IntersectionObserver((es)=>{
+   es.forEach(e=>{ if(e.isIntersecting){ const el=e.target;
+     const d=+(el.dataset.rd||0); setTimeout(()=>reveal(el),d); io.unobserve(el); } });
+ },{threshold:0.12,rootMargin:'0px 0px -60px 0px'});
+ targets.forEach((el,i)=>{el.dataset.rd=(i<2?i*180:0);io.observe(el);});
+ // 빠른 스크롤로 관찰을 건너뛴 카드 보정: 화면 하단선을 지난 카드는 무조건 표시
+ const sweep=()=>{targets.forEach(el=>{
+   if(el.classList.contains('rv')&&!el.classList.contains('in')){
+     const r=el.getBoundingClientRect();
+     if(r.top < window.innerHeight*0.95){ io.unobserve(el); reveal(el); }
+   }});};
+ window.addEventListener('scroll',sweep,{passive:true});
+ window.addEventListener('resize',sweep);
+ setTimeout(sweep,60);
+}
+if(YEAR!==2026) document.getElementById('nfFlow').style.display='none'; // 2026년 전용 문구
+render();
+setupMotion();
+
+// ===== 방문 카운터 (Abacus) : 방문(로드)=+1, 새로고침 버튼=읽기전용 =====
+(function(){
+ const NS='sgy-youth-dashboard';
+ const bar=document.getElementById('visitbar');
+ const elT=document.getElementById('visToday'), elN=document.getElementById('visTotal');
+ const btn=document.getElementById('visRefresh');
+ const d=new Date();
+ const dayKey='day-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return (await r.json()).value;};
+ const anim=(el,to)=>{to=+to||0;const t0=performance.now();const f=n=>{let p=Math.min(1,(n-t0)/700);p=1-Math.pow(1-p,3);el.textContent=Math.round(to*p).toLocaleString('ko-KR');if(p<1)requestAnimationFrame(f);else el.textContent=to.toLocaleString('ko-KR');};requestAnimationFrame(f);};
+ async function load(count){
+   try{
+     const base='https://abacus.jasoncameron.dev/'+(count?'hit':'get')+'/'+NS+'/';
+     const [t,tot]=await Promise.all([j(base+dayKey), j(base+'total')]);
+     anim(elT,t); anim(elN,tot); bar.style.display='';
+   }catch(e){ if(!count) return; bar.style.display='none'; }
+ }
+ btn.addEventListener('click',()=>{ btn.classList.add('spin'); setTimeout(()=>btn.classList.remove('spin'),650); load(false); });
+ load(!D.archive); // 최초 방문 시에만 +1 (보관본은 세지 않음)
+})();
+</script>
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+<script>
+// 당겨서 새로고침: 맨 위에서 아래로 당겼다 놓으면 캐시를 피해 새로 불러온다
+(function(){
+ const el=document.getElementById('ptr'), svg=el.querySelector('svg');
+ const TH=70, MAX=110;
+ let y0=null, x0=0, dy=0, on=false, busy=false;
+ const scrolledParent=function(t){
+   for(let n=t; n&&n!==document.body; n=n.parentElement){
+     if(n.scrollTop>0) return true;
+   }
+   return false; };
+ const show=function(d){
+   const y=Math.min(d,MAX);
+   el.style.transform='translateY('+(y-48)+'px)';
+   el.style.opacity=Math.min(1,y/TH);
+   el.classList.toggle('ready', y>=TH); };
+ const reset=function(){ el.classList.remove('drag','ready'); el.style.transform=''; el.style.opacity=''; };
+ window.addEventListener('touchstart',function(e){
+   if(busy||e.touches.length!==1||window.scrollY>0||scrolledParent(e.target)){ y0=null; return; }
+   y0=e.touches[0].clientY; x0=e.touches[0].clientX; dy=0; on=false;
+ },{passive:true});
+ window.addEventListener('touchmove',function(e){
+   if(y0===null) return;
+   if(e.touches.length!==1){ y0=null; reset(); return; }
+   const ddy=e.touches[0].clientY-y0, ddx=e.touches[0].clientX-x0;
+   if(!on){
+     if(ddy<=0||Math.abs(ddx)>Math.abs(ddy)){ if(Math.abs(ddx)>8||ddy<-8) y0=null; return; }
+     if(ddy<8) return;
+     on=true; el.classList.add('drag');
+   }
+   if(window.scrollY>0){ y0=null; reset(); return; }
+   dy=ddy*0.5;
+   if(e.cancelable) e.preventDefault();
+   show(dy);
+ },{passive:false});
+ const end=function(){
+   if(y0===null) return;
+   y0=null; el.classList.remove('drag');
+   if(on&&dy>=TH){
+     busy=true; el.classList.remove('ready'); el.classList.add('load');
+     el.style.transform='translateY(16px)'; el.style.opacity='1';
+     const u=new URL(location.href); u.searchParams.set('r',Date.now());
+     setTimeout(function(){ location.replace(u.toString()); },150);
+   } else reset();
+   on=false; dy=0; };
+ window.addEventListener('touchend',end,{passive:true});
+ window.addEventListener('touchcancel',end,{passive:true});
+})();
+</script>
+<script>
+// 자동 최신화 (2026-11-23)
+// ① 앱이 뜰 때·다시 앞으로 나올 때 서버에 새 버전(Last-Modified)이 있으면 새로고침
+// ② 마지막으로 불러온 날짜가 오늘이 아니면(날짜가 바뀐 뒤 처음 열면) 새로고침
+(function ydFresh(){
+ const pad=function(n){ return (n<10?'0':'')+n; };
+ const today=function(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+ const ss={get:function(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } },
+           set:function(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }};
+ const LOAD_DAY=today();
+ const PAGE_LM=Date.parse(document.lastModified)||0;
+ let busy=false;
+ // 새로고침 꼬리(?r=) 정리
+ try{ const u=new URL(location.href); if(u.searchParams.has('r')){ u.searchParams.delete('r'); history.replaceState(null,'',u.pathname+u.search+u.hash); } }catch(e){}
+ const reload=function(why){
+   if(busy) return;
+   const last=+ss.get('ydReload')||0;
+   if(Date.now()-last<30000) return;           // 연속 새로고침 방지
+   busy=true; ss.set('ydReload',String(Date.now()));
+   const u=new URL(location.href); u.searchParams.set('r',Date.now());
+   location.replace(u.toString()); };
+ const check=function(){
+   if(busy||document.visibilityState==='hidden') return;
+   if(today()!==LOAD_DAY){ reload('day'); return; }
+   if(!navigator.onLine||!PAGE_LM) return;
+   const lastChk=+ss.get('ydChk')||0;
+   if(Date.now()-lastChk<60000) return;          // 버전 확인은 1분에 한 번
+   ss.set('ydChk',String(Date.now()));
+   fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
+     const lm=Date.parse(r.headers.get('last-modified')||'');
+     if(r.ok&&lm&&lm>PAGE_LM+1000) reload('new');
+   }).catch(function(){});
+ };
+ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') check(); });
+ window.addEventListener('pageshow',function(e){ if(e.persisted) check(); });
+ window.addEventListener('focus',check);
+ setTimeout(check,1500);
+})();
+</script>
+</body>
+</html>

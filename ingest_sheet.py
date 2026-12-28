@@ -39,12 +39,16 @@ def build(raw_path, hg_path, weeks_path, only=None):
             _,_,_,_,ab=P.week_totals(raw[k]); _pp,_pa=P.english_promoted(raw_path,k,roster); absent_hist[k]=set(ab)|set(_pa)
         elif k in W["absent"]:
             absent_hist[k]={x.strip() for x in W["absent"][k].split(",") if x.strip()}
-    targets = only if only else sorted(k for k in raw if k not in existing)
+    targets = only if only else sorted(k for k in raw if k not in existing and k.startswith(f"{int(W.get('year',2026))%100:02d}"))
     inc={"report":{},"teacher":{},"absent":{},"offerRows":[],"nfclass":{},
          "generated":""}
     log=[]
     for k in sorted(targets):
         if k not in raw: log.append(f"[{k}] 원천 탭에 없음 — 건너뜀"); continue
+        if not k.startswith(f"{int(W.get('year',2026))%100:02d}"):
+            raise SystemExit(f"[{k}] weeks.json 은 {W.get('year',2026)}년 자료 — 새해 첫 주차면 start_year.py 로 먼저 전환할 것")
+        _unk=sorted(set(raw[k])-P.KNOWN_BAN)
+        if _unk: raise SystemExit(f"[{k}] 모르는 반 이름 {_unk} — 집계 누락 위험, 중단")
         mj,mc,nfj,nfc,ab=P.week_totals(raw[k])
         _pp,_pa=P.english_promoted(raw_path,k,roster)   # 영어반·새친구 반 행에 입력된 등반자
         mj+=len(_pp)+len(_pa); mc+=len(_pp); ab=list(ab)+_pa

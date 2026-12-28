@@ -21,6 +21,11 @@ if os.path.exists(_incp):
     for _k in ("roster","newfriends","joinWeek","excludeCats","chronic","generated"):
         if INC.get(_k): W[_k]=INC[_k]
     json.dump(W,open(_p("weeks.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+# ---- 연도 구분: weeks.json 은 한 해치만 담는다(지난해는 <연도>/ 폴더에 보관) ----
+YEAR=int(W.get("year",2026)); _yy=f"{YEAR%100:02d}"
+_bad=[k for _k in ("report","absent","teacher","nfclass") for k in W.get(_k,{}) if not k.startswith(_yy)]
+_bad+=[r[0] for r in W["offerRows"] if not r[0].startswith(str(YEAR))]
+assert not _bad, f"{YEAR}년 weeks.json 에 다른 해 자료가 섞임: {sorted(set(_bad))}"
 # ---- unpack (기존 로직이 기대하는 변수들) ----
 roster=[tuple(x) for x in W["roster"]]
 grade_of={n:g for n,g in roster}
@@ -68,8 +73,8 @@ for m in sorted(mon):
 weekly_series=[{"label":wlabel(w),"jae":report[w][1],"chul":report[w][2],"gs":report[w][3]+report[w][4],
                 "rate":round(report[w][2]/report[w][1]*100,1)} for w in report]
 
-# ===== 2) 결석자 명단 (최신 완결주 260712) =====
-latest="260712"
+# ===== 2) 결석자 명단 (최신 주차) =====
+latest=max(report)
 def is_current(n): return n in grade_of
 latest_absent=[]
 for n in absent[latest]:
@@ -120,7 +125,7 @@ def grade_rate_week(w):
     out=[]; _gs=grade_size_at(w)
     for g in grade_order:
         size=_gs[g]; ab=ga[g]; pres=size-ab
-        out.append({"grade":g,"size":size,"present":pres,"absent":ab,"rate":round(pres/size*100,1)})
+        out.append({"grade":g,"size":size,"present":pres,"absent":ab,"rate":round(pres/size*100,1) if size else 0.0})
     out.append(nf_grade(w))  # 새친구 별도 항목 (원천 탭 새친구 반)
     return out
 grade_latest=grade_rate_week(latest)
@@ -141,7 +146,7 @@ grade_avg=[{"grade":g,"rate":(round(gsum[g][0]/gsum[g][1]*100,1) if gsum[g][1] e
 out={
  "generated":GEN,
  "latest_week":wlabel(latest),
- "note_latest":"260719주는 미집계(작성중)로 260712까지 반영",
+ "note_latest":f"{latest}까지 반영",
  "kpi":{
    "jaejeok":report[latest][1],"chulseok":report[latest][2],
    "rate":round(report[latest][2]/report[latest][1]*100,1),
@@ -204,6 +209,9 @@ out["singeup"]=W.get("singeup",{})
 out["singeupMeta"]=W.get("singeupMeta",{})
 out["singeuEdu"]=W.get("singeuEdu",{})   # 신급 교육 진행 대상(수기 입력, 기수별 갱신)
 out["weekly_detail"]=weekly_detail
+out["year"]=YEAR
+out["archives"]=W.get("archives",[])   # 보관본이 있는 지난 연도
+out["carry"]=W.get("carry",{})         # {이름:지난해 말까지의 연속 결석 주수} — 장기결석이 해가 바뀌어도 이어지도록
 out["order"]=[wlabel(w) for w in report]
 with open(DATA_PATH,"w",encoding="utf-8") as f:
     json.dump(out,f,ensure_ascii=False)
